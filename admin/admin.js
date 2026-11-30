@@ -554,15 +554,29 @@ function gerarMensagem(produto) {
   ].join("\n");
 }
 
-async function copiarMensagem(produto) {
-  const mensagem = gerarMensagem(produto);
+// Confirmação discreta no próprio botão, sem interromper o usuário com um popup.
+function feedbackCopiaWhatsApp(botao, copiado) {
+  clearTimeout(botao._timerFeedbackCopia);
+  botao.classList.remove('copia-confirmada', 'copia-falhou');
+  botao.classList.add(copiado ? 'copia-confirmada' : 'copia-falhou');
+  botao.textContent = copiado ? '✓ Copiado!' : 'Não foi possível copiar';
+  botao._timerFeedbackCopia = setTimeout(() => {
+    botao.classList.remove('copia-confirmada', 'copia-falhou');
+    botao.textContent = '📋 Copiar WhatsApp';
+  }, 1900);
+}
 
+async function copiarMensagem(produto, botao) {
+  if (botao.disabled) return;
+  botao.disabled = true;
   try {
-    await navigator.clipboard.writeText(mensagem);
-    alert("Mensagem copiada! Cole no WhatsApp.");
+    await navigator.clipboard.writeText(gerarMensagem(produto));
+    feedbackCopiaWhatsApp(botao, true);
   } catch (erro) {
-    console.error(erro);
-    alert("Não foi possível copiar a mensagem.");
+    console.error('Falha ao copiar mensagem para o WhatsApp:', erro);
+    feedbackCopiaWhatsApp(botao, false);
+  } finally {
+    botao.disabled = false;
   }
 }
 
@@ -615,7 +629,7 @@ function criarCard(produto) {
   botaoWhatsApp.className = "secundario";
 
   botaoWhatsApp.addEventListener("click", () => {
-    copiarMensagem(produto);
+    copiarMensagem(produto, botaoWhatsApp);
   });
 
   // Publicar ou tirar do ar: mantém o cadastro, sem apagar a oferta.
@@ -815,12 +829,12 @@ async function iniciar() {
   }
 }
 
-// Validade individual por loja. Mesmas regras do SQL 08 da v5.1.
+// Prazo editorial por loja (v5.4): Mercado Livre 30 dias; demais lojas conforme SQL 11.
 function textoValidadeDaOfertaV51(produto){
   if(!produto.publicado || !produto.publicado_em) return '';
   const loja=String(produto.loja||'').trim().toLocaleLowerCase('pt-BR');
   const prazosEmHoras={
-    'mercado livre':24,
+    'mercado livre':720,
     'amazon':24,
     'magalu':24,
     'shopee':168,
