@@ -1,72 +1,133 @@
 # 🛍️ Muitas Ofertas
 
-Portal responsivo de **ofertas, promoções e cupons** com painel de gerenciamento, publicado gratuitamente no **GitHub Pages**. Projeto desenvolvido como aplicação prática de desenvolvimento web, Git/GitHub e integração com banco de dados.
+Portal responsivo de **ofertas, promoções e cupons**, com catálogo público e painel administrativo. Desenvolvido em HTML, CSS e JavaScript, com Supabase como backend e publicação gratuita no GitHub Pages. Também é um projeto de portfólio para praticar desenvolvimento web, banco de dados, automação e fluxo de trabalho com Git.
 
 🌐 **[Acessar o site](https://mattosrj.github.io/muitas-ofertas/)** · 🎟️ **[Página de cupons](https://mattosrj.github.io/muitas-ofertas/cupons.html)**
 
 ## Funcionalidades
 
-**Para visitantes:** catálogo de produtos publicados, busca, filtros por categoria, links de ofertas, cupons associados a produtos, campanhas de cupons, compartilhamento via WhatsApp, favoritos salvos no navegador, data relativa da oferta e tema claro/escuro. Quando informado, o preço anterior aparece riscado ao lado do preço promocional.
+### Área pública
 
-**Para administração:** login com autenticação Supabase e controle de acesso por políticas RLS; cadastro e edição de ofertas; rascunhos e publicação; exclusão de ofertas; categorias cadastradas, renomeadas ou removidas sem apagar os produtos; alertas de possíveis produtos repetidos; preço anterior opcional; geração da mensagem para WhatsApp; cadastro de campanhas de cupons, incluindo múltiplos códigos, imagens e alertas de códigos iguais ou parecidos; exclusão de campanhas e códigos vinculados.
+- Catálogo de ofertas publicadas com pesquisa, categorias e filtros.
+- Cupons por produto e campanhas de cupons em página dedicada.
+- Preço promocional e, quando informado, preço anterior riscado.
+- Data da **última postagem** no formato `DD/MM/AAAA`, com ordenação por postagem mais recente.
+- Compartilhamento de ofertas por WhatsApp, favoritos locais (`localStorage`) e tema claro/escuro responsivo.
+- Avisos sobre alterações de preço, estoque e condições das lojas.
 
-**Manutenção v5.1:** ofertas publicadas saem do ar conforme a loja: Mercado Livre (24h), Amazon (24h), Magalu (24h), Shopee (7 dias) e AliExpress (3 dias), sempre sem exclusão automática. Trocar o link reinicia esse prazo, mas alterar somente o nome/preço não. A área **Publicações fora do ar** reúne ofertas arquivadas, com exclusão em lote. Campanhas de cupons **publicadas** são excluídas após o término da data de validade (fuso de Brasília) ou, sem validade, 24 horas após a publicação. Os rascunhos são preservados. A execução automática via `pg_cron` é opcional e só deve ser ativada após backup e revisão da prévia. A antiga rotina v4 de 30 dias/1.000 registros está descontinuada; **não execute os arquivos 02/03 da v4**. O limite de 1.000 registros não é aplicado à força para evitar apagar ofertas que devem permanecer arquivadas
+### Painel administrativo
+
+- Autenticação Supabase e autorização por perfil de administrador, reforçada por RLS no banco.
+- Cadastro, edição, publicação, retirada do ar e exclusão de ofertas; suporte a rascunhos.
+- Edição de ofertas **fora do ar** e **republicação automática ao salvar**, sem exigir um link diferente; o administrador deve conferir preço, estoque e destino antes de republicar.
+- Categorias gerenciáveis, alertas de possíveis duplicidades e campo opcional de preço anterior.
+- Geração de textos para divulgação no WhatsApp.
+- Campanhas de cupons com múltiplos códigos, imagens e avisos de códigos repetidos ou semelhantes.
+- Consulta de ofertas arquivadas, pesquisa e exclusão em lote (irreversível).
+
+### Ajustes de usabilidade — v5.4.1
+
+- **Campanhas de cupons:** o botão **+ Adicionar cupom** insere um formulário vazio **no início da lista** e posiciona o cursor no campo de código. Ao abrir uma campanha para edição, os cupons existentes continuam na ordem salva.
+- **Admin de ofertas:** o botão **📋 Copiar WhatsApp** confirma a cópia no próprio botão, exibindo **✓ Copiado!** temporariamente, sem abrir uma janela de alerta. Se houver falha na cópia, o botão apresenta uma indicação discreta de erro.
+- Atualização apenas de interface: **não exige migração SQL** adicional à v5.4.
+
+## Política de exibição e validade — v5.4
+
+O prazo abaixo é a **política de exibição do Muitas Ofertas**, e não a validade técnica de um link de afiliado. Uma oferta pode acabar ou mudar de preço antes do prazo; o site não verifica automaticamente a disponibilidade do anúncio.
+
+| Loja | Prazo de exibição automática |
+| --- | --- |
+| **Mercado Livre** | **30 dias** |
+| Amazon | 24 horas |
+| Magalu | 24 horas |
+| Shopee | 7 dias |
+| AliExpress | 3 dias |
+
+**Mercado Livre — distinção importante:** segundo a orientação recebida do suporte do programa de afiliados, o link pode continuar ativo enquanto o anúncio existir. A janela de **24 horas após o clique** se refere à atribuição de comissão, **não ao vencimento da URL**. Um novo clique no mesmo link pode iniciar uma nova janela, conforme as regras informadas pelo programa. A retirada automática em 30 dias é uma escolha de manutenção do portal, não uma regra do Mercado Livre.
+
+O banco mantém datas separadas:
+
+- `publicado_em`: marco usado para contar o prazo de exibição por loja; atualizado ao publicar, republicar ou substituir o link de uma oferta publicada.
+- `postagem_em`: data apresentada aos visitantes; atualizada ao publicar, republicar ou alterar preço/preço anterior/link em oferta publicada.
+- `encerrado_em`: registra a retirada do ar. O produto é **arquivado**, não apagado.
+
+**Alterar só o preço não reinicia o prazo de exibição.** Republicar uma oferta arquivada reinicia esse prazo, mesmo reutilizando o mesmo link, mas **não verifica** se o produto ainda está disponível. As regras de outras lojas continuam com os prazos já configurados e devem ser conferidas periodicamente.
+
+### Ofertas retiradas do ar antes da atualização
+
+Alterar o prazo de 24 horas para 30 dias **não restaura automaticamente** ofertas já arquivadas. Para recuperá-las, acesse **Admin → Publicações fora do ar → Editar / republicar**, confira se o anúncio ainda está ativo e se o preço está correto e salve. O link do Mercado Livre não precisa ser diferente para republicação.
+
+A consulta `supabase/consulta-ofertas-ml-v54.sql` mostra a quantidade e uma lista das ofertas do Mercado Livre arquivadas, **sem modificar registros**. Não é recomendável republicar tudo em lote sem conferir os anúncios.
 
 ## Tecnologias
 
-- **HTML5, CSS3 e JavaScript (ES modules)** — interface responsiva sem framework de front-end.
-- **Supabase / PostgreSQL** — persistência, autenticação, Row Level Security (RLS), funções SQL e agendamento opcional com `pg_cron`.
-- **Git e GitHub** — versionamento e revisão por Pull Requests.
-- **GitHub Pages** — hospedagem do site estático.
-- **Web APIs** — Clipboard API, `localStorage` e links de compartilhamento do WhatsApp.
+- **HTML5, CSS3, JavaScript (ES modules)** — páginas responsivas sem framework de interface.
+- **Supabase / PostgreSQL** — catálogo, autenticação, RLS, triggers e funções SQL.
+- **pg_cron** — execução agendada das rotinas de manutenção no banco.
+- **Git / GitHub e Pull Requests** — versionamento e revisão de alterações.
+- **GitHub Pages** — hospedagem do front-end estático.
+- **Web APIs** — Clipboard API, `localStorage` e links de compartilhamento WhatsApp.
 
 ## Estrutura do projeto
 
 ```text
 muitas-ofertas/
-├── index.html              # Página principal
-├── cupons.html             # Campanhas públicas
+├── index.html                 # Catálogo público
+├── cupons.html                # Campanhas públicas
 ├── admin/
-│   ├── index.html          # Painel de produtos
+│   ├── index.html             # Cadastro, edição e publicação de ofertas
 │   ├── admin.js
-│   ├── cupons.html          # Painel de campanhas de cupons
+│   ├── cupons.html            # Administração de campanhas
 │   ├── cupons.js
-│   ├── fora-do-ar.html       # Histórico de ofertas retiradas
+│   ├── fora-do-ar.html        # Consulta e recuperação de ofertas arquivadas
 │   └── fora-do-ar.js
-├── js/                     # Catálogo público, utilitários e tema
-├── css/                    # Estilos públicos e administrativos
-├── images/                 # Artes e imagens locais
-└── supabase/               # Migrações SQL e manutenção
+├── js/                        # Catálogo, utilitários e tema
+├── css/                       # Estilos
+├── images/                    # Artes e imagens locais
+└── supabase/                  # Migrações, funções e consultas SQL
 ```
 
 ## Executar localmente
 
-1. Clone o repositório: `git clone https://github.com/mattosrj/muitas-ofertas.git`.
-2. Abra a pasta no VS Code e utilize a extensão **Live Server** (ou outro servidor estático local).
+1. Clone o projeto: `git clone https://github.com/mattosrj/muitas-ofertas.git`.
+2. Abra o diretório no VS Code e inicie o **Live Server** (ou um servidor HTTP estático).
 3. Acesse `index.html`, `cupons.html` e `admin/index.html` pelo servidor local.
-4. Para funcionalidades dependentes de dados, configure o projeto Supabase e **execute as migrações SQL na ordem**, seguindo a documentação em `supabase/` e a instrução da atualização correspondente.
+4. Para usar dados reais, é necessário configurar o projeto Supabase e aplicar as migrações SQL correspondentes na sequência correta. O repositório não fornece um banco novo pré-configurado.
 
-> A chave **publishable** do Supabase pode estar no front-end; chaves **secret** ou `service_role` nunca devem ser incluídas em HTML/JS públicos. O banco protege as ações administrativas via RLS e funções com verificação de papel.
+> A chave **publishable** do Supabase pode ficar no front-end. Nunca coloque chaves secretas ou `service_role` em HTML/JS público. Autorizações administrativas devem ser garantidas no banco pelas políticas RLS, não apenas pela interface.
+
+## Manutenção e migrações
+
+- A migração incremental **`supabase/11-prazo-mercado-livre-v54.sql`** altera somente o prazo do Mercado Livre para 30 dias, mantendo as demais lojas. Executar **uma vez** no SQL Editor após backup; não requer reagendar o `pg_cron`.
+- **Não execute novamente** `08-prazos-por-loja-v51.sql` depois da v5.4, porque o arquivo é histórico e contém a configuração antiga de 24 horas para Mercado Livre.
+- A função `mo_previa_rotina_v5()` permite conferir quantidades antes de operações de manutenção. A tarefa `muitas-ofertas-validade-v5`, quando ativada, executa `mo_executar_rotina_v5()` a cada cinco minutos.
+- Ofertas fora do prazo são **despublicadas e arquivadas**, não excluídas automaticamente.
+- Campanhas de cupons **publicadas** são **excluídas definitivamente** após sua data de validade (horário de Brasília) ou, sem data, 24 horas após a publicação. Rascunhos de cupons permanecem preservados.
+- A antiga rotina v4 de 30 dias/1.000 registros foi descontinuada. **Não execute `02-limpeza-v4.sql` nem `03-ativar-rotina-diaria.sql`.**
+- Antes de alterar regras ou executar ações em lote no banco, faça backup dos dados.
 
 ## Cuidados com dados e segurança
 
-- A página pública acessa somente registros publicados, conforme as políticas de acesso do Supabase.
-- Criar, editar, publicar e apagar são operações exclusivas de administradores autorizados.
-- Ofertas vencidas são arquivadas, não apagadas automaticamente. Excluir ofertas do arquivo e excluir campanhas de cupons são ações permanentes; faça backup antes de ativar a rotina.
-- Ofertas podem mudar de preço, estoque, regras e disponibilidade. Confira as condições diretamente na loja.
-- Links de afiliado podem gerar comissão para manter o projeto.
-- O envio para o WhatsApp exige confirmação humana; abrir o compartilhamento **não envia automaticamente** mensagens a um grupo.
+- Somente ofertas publicadas devem aparecer no catálogo, de acordo com as políticas de leitura configuradas no Supabase.
+- Criar, editar, publicar e excluir são operações restritas a administradores autorizados.
+- Links de afiliado podem gerar comissão para apoiar o projeto. Preços, estoque e condições são responsabilidade das lojas e podem variar.
+- O envio de mensagens para WhatsApp exige ação humana; abrir o compartilhamento não envia mensagens automaticamente a grupos.
+- A disponibilidade dos anúncios **não é verificada automaticamente**; revisar manualmente ofertas antigas evita exibir produtos indisponíveis.
 
 ## Fluxo de desenvolvimento
 
-`feature branch → dev → Pull Request → main → GitHub Pages`
+`feature branch → Pull Request para dev → testes → Pull Request para main → GitHub Pages`
 
-A `main` representa a produção. As melhorias são desenvolvidas e testadas em branches separadas antes da integração.
+A `main` representa a versão em produção; o trabalho acontece em branches separadas e é integrado após conferência.
 
 ## Próximas melhorias
 
-Automação de manutenção com acompanhamento, aprimoramento de acessibilidade e testes, melhoria das buscas, relatórios administrativos e evolução contínua do catálogo.
+- Verificação segura de disponibilidade de ofertas sem depender de métodos de coleta bloqueados pelas lojas.
+- Aprimorar acessibilidade, validações e testes automatizados.
+- Paginação e desempenho do Admin para catálogos maiores.
+- Indicadores de ofertas arquivadas e revisão periódica de preço/estoque.
+- Evoluir a experiência mobile e a busca do catálogo.
 
 ---
 
-**Projeto Muitas Ofertas** — aprendizado prático com foco em ferramentas gratuitas e evolução gradual.
+**Muitas Ofertas** — projeto de portfólio e aprendizado contínuo, com foco em soluções práticas e ferramentas gratuitas.
