@@ -136,7 +136,7 @@ function criarCampo(rotulo, classe, valor='', tipo='text', required=false, max=5
   label.appendChild(entrada);
   return label;
 }
-function adicionarItem(item={}) {
+function adicionarItem(item={}, inserirNoTopo=false) {
   const bloco = document.createElement('div');
   bloco.className = 'item-form';
   if (item.id) bloco.dataset.id = item.id;
@@ -159,10 +159,17 @@ function adicionarItem(item={}) {
     atualizarPreviaPostagem(); atualizarAvisosCodigo();
   });
   bloco.append(campos, remover);
-  $('itens-form').appendChild(bloco);
+  const lista = $('itens-form');
+  // Apenas o clique em + Adicionar cupom usa o topo; carregar campanhas preserva a ordem gravada.
+  if (inserirNoTopo === true) {
+    lista.prepend(bloco);
+    bloco.querySelector('.codigo')?.focus();
+  } else {
+    lista.appendChild(bloco);
+  }
   atualizarPreviaPostagem(); atualizarAvisosCodigo();
 }
-$('adicionar-item').addEventListener('click', () => adicionarItem());
+$('adicionar-item').addEventListener('click', () => adicionarItem({}, true));
 
 function novoCadastro() {
   idEmEdicao = null;
