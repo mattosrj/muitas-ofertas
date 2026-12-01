@@ -59,6 +59,15 @@ Alterar o prazo de 24 horas para 30 dias **não restaura automaticamente** ofert
 
 A consulta `supabase/consulta-ofertas-ml-v54.sql` mostra a quantidade e uma lista das ofertas do Mercado Livre arquivadas, **sem modificar registros**. Não é recomendável republicar tudo em lote sem conferir os anúncios.
 
+## Monitoramento de visitas — v5.4.2
+
+- **Cloudflare Web Analytics:** o script de medição de tráfego foi adicionado somente às páginas públicas `index.html` e `cupons.html`, preservando o funcionamento do GitHub Pages e do Supabase.
+- A área administrativa em `admin/` **não** inclui o script, para que as ações administrativas não sejam registradas como visitas dessas páginas. Acessos do administrador às páginas públicas, contudo, podem ser contabilizados.
+- As métricas ficam disponíveis no painel **Cloudflare → Web Analytics**, incluindo visitas estimadas, visualizações de páginas e caminhos acessados. Os relatórios são agregados e podem sofrer atrasos, limitações ou bloqueios pelo navegador.
+- O monitoramento passa a coletar dados após a publicação da alteração; **não recupera visitas antigas** e **não mede cliques nos links de afiliado nem vendas**.
+- A medição foi cadastrada para o hostname `mattosrj.github.io`. Para examinar apenas este projeto, filtre as páginas que começam por `/muitas-ofertas/`, se houver outros sites no mesmo hostname.
+- O token do Web Analytics identifica o site e é usado no JavaScript público. Ele **não** substitui credenciais, senhas ou chaves administrativas.
+
 ## Tecnologias
 
 - **HTML5, CSS3, JavaScript (ES modules)** — páginas responsivas sem framework de interface.
@@ -131,3 +140,31 @@ A `main` representa a versão em produção; o trabalho acontece em branches sep
 ---
 
 **Muitas Ofertas** — projeto de portfólio e aprendizado contínuo, com foco em soluções práticas e ferramentas gratuitas.
+
+## Estatísticas privadas — v5.4.3
+
+O Admin oferece a página `admin/estatisticas.html` com gráfico diário e resumos de visitas,
+visualizações, páginas mais acessadas e referências de tráfego. Os dados são agregados e
+consultados na **Cloudflare Web Analytics** por uma Supabase Edge Function protegida.
+
+**Atenção:** o beacon em `index.html` e `cupons.html` coleta os dados, mas **não autoriza consultas**.
+A nova página requer configuração adicional no Supabase:
+
+1. Na Cloudflare, encontre o **Account ID** e o **Web Analytics Site Tag** da propriedade.
+   O *Site Tag* não deve ser presumido igual ao token público do beacon.
+2. Crie um API Token separado, com a permissão **Account → Account Analytics → Read**,
+   limitado à conta do site. **Não copie esse token para GitHub, HTML ou mensagens.**
+3. Configure os secrets da Edge Function no projeto Supabase:
+   `CF_ANALYTICS_TOKEN`, `CF_ACCOUNT_ID` e `CF_SITE_TAG`.
+4. Com o Supabase CLI vinculado ao projeto, publique a função:
+   `supabase functions deploy analytics-cloudflare --no-verify-jwt`
+   (o código verifica a sessão do Supabase e a permissão `perfis.papel=admin`).
+5. Acesse `admin/estatisticas.html` após entrar no Admin. Se as páginas públicas ainda
+   não estiverem publicadas com o beacon, não haverá histórico a mostrar.
+
+A página é **privada em termos de dados**, não em termos de URL: o HTML estático pode ser
+aberto por qualquer pessoa, mas a API só devolve informações ao administrador autenticado.
+Dados e limites dependem do plano e das permissões da Cloudflare; acesso à API deve ser
+validado antes de considerar a integração pronta. A API nunca deve ser chamada diretamente
+no navegador com credenciais privadas. O carregamento do painel não registra visitas extras
+no Cloudflare Web Analytics, já que não contém o beacon.
