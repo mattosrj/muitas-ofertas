@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Estatísticas | Muitas Ofertas</title>
+  <link rel="icon" type="image/png" href="../images/favicon.png">
+  <script>try { const tema = localStorage.getItem('muitas-ofertas-tema'); if (matchMedia('(min-width:769px)').matches && ['light','dark'].includes(tema)) document.documentElement.dataset.theme=tema; } catch {}</script>
+  <style>
+    :root{color-scheme:light;--fundo:#f3f5f9;--card:#fff;--texto:#172033;--sec:#526071;--borda:#dce2ea;--campo:#fff;--verde:#166534;--linha:#16a34a}
+    @media(prefers-color-scheme:dark){:root:not([data-theme]){color-scheme:dark;--fundo:#10151d;--card:#1c2532;--texto:#f1f5f9;--sec:#aab7c8;--borda:#344154;--campo:#263142;--verde:#6ee7a2;--linha:#6ee7a2}}
+    :root[data-theme=dark]{color-scheme:dark;--fundo:#10151d;--card:#1c2532;--texto:#f1f5f9;--sec:#aab7c8;--borda:#344154;--campo:#263142;--verde:#6ee7a2;--linha:#6ee7a2}
+    *{box-sizing:border-box}body{margin:0;background:var(--fundo);color:var(--texto);font:15px/1.5 Arial,sans-serif}
+    .container{max-width:1050px;width:94%;margin:24px auto 64px}h1{font-size:26px;margin:2px 0}h2{font-size:18px;margin-top:0}
+    a{color:var(--verde)}.muted{color:var(--sec)}.topo{display:flex;justify-content:space-between;gap:15px;align-items:center;flex-wrap:wrap;margin-bottom:20px}
+    .painel{background:var(--card);border:1px solid var(--borda);border-radius:12px;padding:20px;margin:16px 0}
+    .filtros{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.filtros button{padding:10px 15px;border:1px solid var(--borda);border-radius:7px;background:var(--campo);color:var(--texto);cursor:pointer}.filtros button[aria-pressed=true]{background:#166534;color:#fff;border-color:#166534}
+    button:focus-visible,a:focus-visible{outline:2px solid #e4b600;outline-offset:2px}
+    .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.kpi{border:1px solid var(--borda);padding:17px;border-radius:11px;background:var(--card)}.kpi strong{display:block;font-size:32px;line-height:1.2;margin-top:8px}.kpi .muted{font-size:13px}
+    .grafico{height:255px;width:100%;display:block;overflow:visible}.grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    .tabela{width:100%;border-collapse:collapse;table-layout:fixed}.tabela th,.tabela td{border-bottom:1px solid var(--borda);padding:9px 4px;text-align:left;overflow-wrap:anywhere}.tabela th:last-child,.tabela td:last-child{text-align:right;width:132px;white-space:nowrap;overflow-wrap:normal}
+    .vazio{padding:20px;color:var(--sec);text-align:center}.status{min-height:24px}.erro{color:#b91c1c}.sutil{font-size:12px}.eixo{fill:var(--sec);font-size:12px}.grade-grafico{stroke:var(--borda);stroke-width:1}
+    @media(max-width:680px){.cards{grid-template-columns:1fr}.grade{grid-template-columns:1fr}.painel{padding:15px}.grafico{height:230px}h1{font-size:23px}}
+  </style>
+  <script defer src="../js/tema.js"></script>
+</head>
+<body>
+<main class="container">
+  <header class="topo"><div><p class="muted">🔥 Muitas Ofertas / Administração</p><h1>📊 Estatísticas do site</h1><p class="muted">Dados do Cloudflare Web Analytics</p></div><a href="./index.html">← Voltar ao Admin</a></header>
+  <p class="muted" id="aviso-login" hidden>Entre pelo <a href="./index.html">painel administrativo</a> para acessar as estatísticas.</p>
+  <div id="conteudo" hidden>
+    <section class="painel filtros" aria-label="Período"><span>Período:</span><button type="button" data-dias="7" aria-pressed="true">7 dias</button><button type="button" data-dias="30" aria-pressed="false">30 dias</button><button type="button" id="atualizar">Atualizar</button></section>
+    <p class="muted status" id="status" role="status" aria-live="polite"></p>
+    <section class="cards" aria-label="Resumo de tráfego">
+      <div class="kpi"><span class="muted">Visitas estimadas</span><strong id="total-visitas">—</strong></div>
+      <div class="kpi"><span class="muted">Visualizações de página</span><strong id="total-paginas">—</strong></div>
+      <div class="kpi"><span class="muted">Visualizações por visita</span><strong id="paginas-por-visita">—</strong></div>
+    </section>
+    <section class="painel"><h2>Tráfego por dia</h2><p class="muted sutil">Visitas e visualizações são estimativas. O gráfico usa o fuso de datas da Cloudflare (UTC).</p><svg id="grafico" class="grafico" viewBox="0 0 900 240" role="img" aria-label="Gráfico de visitas por dia"></svg><div id="grafico-vazio" class="vazio" hidden>Sem dados de tráfego no período selecionado.</div></section>
+    <div class="grade">
+      <section class="painel"><h2>Páginas mais acessadas</h2><table class="tabela"><thead><tr><th>Página</th><th>Visualizações</th></tr></thead><tbody id="paginas"></tbody></table></section>
+      <section class="painel"><h2>Origem das visitas</h2><table class="tabela"><thead><tr><th>Referência</th><th>Visualizações</th></tr></thead><tbody id="origens"></tbody></table></section>
+    </div>
+    <p class="muted sutil">Somente páginas públicas com o script de análise são medidas. Os dados podem ter atraso e não representam compradores únicos nem vendas.</p>
+  </div>
+</main>
+<script type="module" src="./estatisticas.js?v=20261201v544"></script>
+</body></html>
