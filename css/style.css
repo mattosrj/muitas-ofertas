@@ -506,3 +506,23 @@ header.topo .navegacao-loja a.mo-campanhas-nav {text-decoration:none}
     height: 17px;
   }
 }
+
+/* v61 - Imagens de produtos compactas no mobile */
+@media (max-width: 768px) {
+  main.layout-com-lateral .produto-imagem {
+    height: 160px;
+  }
+
+  main.layout-com-lateral .produto-imagem img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+  }
+}
+
+@media (max-width: 380px) {
+  main.layout-com-lateral .produto-imagem {
+    height: 180px;
+  }
+}
