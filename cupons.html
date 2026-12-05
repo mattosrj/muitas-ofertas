@@ -9,18 +9,16 @@
   <script>
     try {
       const t = localStorage.getItem('muitas-ofertas-tema');
-      if (matchMedia('(min-width: 769px)').matches && (t==='dark'||t==='light'))
+      if (t === 'dark' || t === 'light')
         document.documentElement.dataset.theme=t;
     }catch{}
   </script>
-  <link rel="stylesheet" href="css/cupons.css?v=20261125v3">
-  <!-- Correção v3: preserva a imagem quadrada inteira em todas as larguras. -->
-  <style>
-    .cartao-imagem { aspect-ratio: 1 / 1 !important; width: 100% !important; height: auto !important;
-      object-fit: contain !important; padding: 0 !important; background: #10151d !important; }
-    .condicoes { white-space: pre-line; }
-  </style>
-  <script defer src="js/tema.js"></script>
+  <link rel="stylesheet" href="css/cupons.css?v=20261204v59">
+<style>
+  .condicoes { white-space: pre-line; }
+</style>
+
+  <script defer src="js/tema.js?v=20261204v59"></script>
 </head>
 <body>
   <header class="cabecalho">
@@ -30,6 +28,40 @@
         <a href="index.html">🛍️ Ofertas</a>
         <a href="cupons.html" aria-current="page">🎟️ Cupons</a>
       </nav>
+
+<div class="tema-controle" role="group" aria-label="Escolher tema">
+  <button
+    type="button"
+    class="tema-botao"
+    data-tema="light"
+    title="Ativar tema claro"
+    aria-label="Ativar tema claro"
+    aria-pressed="false"
+  >
+    <svg viewBox="0 0 24 24" fill="none"
+         stroke="currentColor" stroke-width="1.8"
+         stroke-linecap="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="4"/>
+      <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>
+    </svg>
+  </button>
+
+  <button
+    type="button"
+    class="tema-botao"
+    data-tema="dark"
+    title="Ativar tema escuro"
+    aria-label="Ativar tema escuro"
+    aria-pressed="false"
+  >
+    <svg viewBox="0 0 24 24" fill="none"
+         stroke="currentColor" stroke-width="1.8"
+         stroke-linecap="round" aria-hidden="true">
+      <path d="M20.7 14.3A8.5 8.5 0 0 1 9.7 3.3 8.5 8.5 0 1 0 20.7 14.3z"/>
+    </svg>
+  </button>
+</div>
+
     </div>
   </header>
   <main class="limite">
@@ -46,7 +78,7 @@
     <p class="aviso">ℹ️ Os cupons e condições são fornecidos pelas lojas e podem mudar sem aviso. Confira todas as regras antes de utilizar. #publi — Alguns links podem gerar comissão para o Muitas Ofertas.</p>
   </main>
   <footer>© 2026 Muitas Ofertas — Encontre sua próxima economia.</footer>
-  <script type="module" src="js/cupons.js?v=20261125v3"></script>
+  <script type="module" src="js/cupons.js?v=20261204v59"></script>
   <!-- Cloudflare Web Analytics -->
   <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "3a3a9ee820ae4b8dbe25f7c3041294de"}'></script>
   <!-- End Cloudflare Web Analytics -->
