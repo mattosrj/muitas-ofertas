@@ -81,7 +81,8 @@ function criarItem(item) {
   if(item.codigo){
     const linha=criar('div','codigo');
     linha.append(criar('strong','',item.codigo));
-    const btn=criar('button','botao','Copiar código');
+    const btn=criar('button','botao','Copiar cupom');
+    btn.setAttribute('aria-label', 'Copiar código do cupom');
     btn.type='button';btn.addEventListener('click',()=>copiar(item.codigo,btn));
     linha.append(btn);bloco.append(linha);
   }
@@ -109,8 +110,24 @@ function criarCard(campanha) {
   }
   const url=linkHttps(campanha.link_ativacao);
   if(url){const div=criar('div','link-geral');div.append(criarLink(url,'🔗 Ver lista / ativar cupons'));corpo.append(div);}
-  const validade=dataCupom(campanha.validade);
-  if(validade)corpo.append(criar('p','condicoes',`⏰ Validade informada: ${validade}`));
+
+const validade = dataCupom(campanha.validade);
+
+if (validade) {
+  const info = criar('p', 'condicoes');
+
+  info.append('⏰ ');
+
+  const label = criar(
+    'span',
+    'validade-label',
+    'Validade informada: '
+  );
+
+  info.append(label, validade);
+  corpo.append(info);
+}
+
   if(campanha.observacoes){const observacoes=criarObservacoes(campanha);if(observacoes)corpo.append(observacoes);}
   card.append(corpo);return card;
 }

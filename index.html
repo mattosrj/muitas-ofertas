@@ -17,8 +17,7 @@
   <script>
     try {
       const temaSalvo = localStorage.getItem('muitas-ofertas-tema');
-      const ehDesktop = window.matchMedia('(min-width: 769px)').matches;
-      if (ehDesktop && (temaSalvo === 'light' || temaSalvo === 'dark')) {
+      if (temaSalvo === 'light' || temaSalvo === 'dark') {
         document.documentElement.setAttribute('data-theme', temaSalvo);
       }
     } catch (erro) {
@@ -124,7 +123,7 @@
 
   <!-- Mantemos o script original dos produtos. -->
   <script type="module" src="js/script.js?v=20261127-edicao-v53"></script>
-  <script src="js/tema.js"></script>
+  <script src="js/tema.js?v=20261204v59"></script>
   <dialog id="qrGrupoDialog" class="grupo-qr-dialog" aria-labelledby="qrGrupoTitulo">
     <h2 id="qrGrupoTitulo">Escaneie para entrar no grupo</h2>
     <img src="images/qr-grupo-whatsapp.png" alt="QR code ampliado do Muitas Ofertas">

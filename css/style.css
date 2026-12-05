@@ -485,3 +485,24 @@ header.topo .navegacao-loja a.mo-campanhas-nav {text-decoration:none}
 .produto-preco .preco-anterior{display:block;color:var(--cor-texto-secundario);font-size:14px;font-weight:400;margin:0 0 2px}
 .produto-preco .preco-anterior del{text-decoration:line-through;opacity:.9}
 .produto-preco .preco-atual{display:block;color:var(--cor-preco);font-size:23px;font-weight:700}
+
+/* v60 - Mesmo seletor de tema no desktop e mobile */
+@media (max-width: 768px) {
+  header.topo .tema-controle {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: 3px;
+    margin-left: auto;
+  }
+
+  header.topo .tema-botao {
+    width: 32px;
+    height: 32px;
+  }
+
+  header.topo .tema-botao svg {
+    width: 17px;
+    height: 17px;
+  }
+}
