@@ -159,3 +159,53 @@
     outline-offset: 2px;
   }
 }
+
+/* MO-CUPOM-CONTRASTE-v64 — igual à referência: cupom como texto, só Copiar verde.
+   Área discreta e pontilhada em ambos os temas, sem duas etiquetas verdes lado a lado. */
+.codigo {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 9px 11px;
+  margin: 8px 0 10px;
+  border: 1px dashed #9cceba;
+  border-radius: 9px;
+  background: var(--card);
+}
+.codigo strong {
+  flex: 1 1 110px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #194d34;
+  font: 700 13px/1.45 Arial, sans-serif;
+  overflow-wrap: anywhere;
+}
+.codigo .botao {
+  flex: 0 0 auto;
+  min-height: 34px;
+  padding: 7px 12px;
+  border: 1px solid #105737;
+  border-radius: 6px;
+  background: #146b45;
+  color: #fff;
+  font: 700 12px/1.35 Arial, sans-serif;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(10,70,41,.14);
+}
+.codigo .botao:hover { background:#0d5436; border-color:#0d5436; filter:none; }
+.codigo .botao:active { background:#093c28; }
+.codigo .botao:focus-visible { outline: 3px solid #ffcc00; outline-offset: 2px; }
+/* Mesmo desenho no modo escuro, com apenas a cor do texto ajustada para contraste. */
+:root[data-theme="dark"] .codigo strong { color:#d5f8e4; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .codigo strong { color:#d5f8e4; }
+}
+@media (max-width:600px) {
+  .codigo { gap:7px; padding:8px; }
+  .codigo strong { flex-basis:100px; font-size:12px; }
+  .codigo .botao { min-height:32px; padding:7px 10px; }
+}

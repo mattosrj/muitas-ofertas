@@ -1,0 +1,213 @@
+/* Natal 2026: decoração visual isolada, reversível e sem afetar interações. */
+/* Reserva espaço acima da marca, sem obstruir logotipo nem navegação. */
+header.topo.mo-natal-cabecalho,
+header.cabecalho.mo-natal-cabecalho{
+  position:relative;
+  padding-top:80px;
+}
+.mo-natal-luzes{
+  position:absolute;top:0;left:0;width:100%;height:79px;
+  pointer-events:none;z-index:2;overflow:visible;
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.18));
+}
+
+.mo-natal-enfeites{position:absolute;inset:0 0 auto;height:79px;pointer-events:none;z-index:3;overflow:hidden}
+.mo-natal-figura{position:absolute;bottom:0;display:block;width:69px;height:75px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.22))}
+.mo-natal-figura svg{display:block;width:100%;height:100%;overflow:visible}
+.mo-natal-arvore{left:clamp(8px,3vw,55px)}
+.mo-natal-papai{left:clamp(86px,11vw,177px);width:58px;height:67px}
+.mo-natal-boneco{right:clamp(8px,3vw,55px);width:65px;height:73px}
+.mo-natal-enfeites[hidden]{display:none!important}
+.mo-natal-fio{fill:none;stroke:#263b2c;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.mo-natal-fio-secundario{fill:none;stroke:#4e5b50;stroke-width:1.15;stroke-linecap:round;opacity:.85}
+.mo-natal-soquete{fill:#192d24;stroke:#0f2019;stroke-width:1}
+.mo-natal-soquete-ranhura{fill:none;stroke:#526357;stroke-width:.85;opacity:.85}
+.mo-natal-reflexo-ponto{fill:#fff;opacity:.68}
+.mo-natal-lampada-topo{stroke:rgba(255,255,255,.36);stroke-width:1.15;filter:drop-shadow(0 0 5px var(--lamp)) drop-shadow(0 0 2px var(--lamp))}
+.mo-natal-reflexo{fill:none;stroke:rgba(255,255,255,.72);stroke-width:1.2;stroke-linecap:round;pointer-events:none}
+.mo-natal-lampada{
+  fill:var(--lamp);stroke:#fff6;stroke-width:.8;
+  filter:drop-shadow(0 0 7px var(--lamp));
+  animation:mo-natal-brilho 1.6s ease-in-out infinite alternate;
+  animation-delay:var(--atraso);transform-box:fill-box;transform-origin:center;
+}
+@keyframes mo-natal-brilho{
+  0%,20%{opacity:.43;filter:drop-shadow(0 0 2px var(--lamp));transform:scale(.96)}
+  80%,100%{opacity:1;filter:drop-shadow(0 0 10px var(--lamp));transform:scale(1.08)}
+}
+.mo-natal-faixa{
+  background:linear-gradient(100deg,#173825,#762329,#173825);
+  color:#fff;text-align:center;padding:8px 12px;
+  font:600 13px/1.4 Arial,sans-serif;position:relative;
+}
+.mo-natal-faixa strong{color:#ffe69b}
+.mo-natal-controle{
+  position:fixed;right:12px;bottom:14px;z-index:10001;cursor:pointer;
+  border:1px solid #e4cc85;border-radius:999px;background:#173825;
+  color:white;padding:9px 12px;font:600 12px Arial,sans-serif;
+  box-shadow:0 4px 18px #0005;
+}
+.mo-natal-controle:focus-visible{outline:3px solid #ffc400;outline-offset:3px}
+.mo-natal-neve{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999}
+body.mo-natal-ativo .produto,body.mo-natal-ativo .cartao{
+  border-color:color-mix(in srgb,var(--cor-borda,var(--borda,#ccc)) 76%,#bd9a47);
+}
+/* Azul-gelo no tema claro: flocos brancos contrastam sem escurecer os cartões. */
+:root[data-theme="light"] body.mo-natal-ativo,
+:root:not([data-theme]) body.mo-natal-ativo{
+  background:linear-gradient(145deg,#c8e2f5 0%,#daeaf4 42%,#b6d4e8 100%) fixed;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme]) body.mo-natal-ativo{background:var(--cor-fundo,var(--fundo,#10151d))}
+}
+:root[data-theme="dark"] body.mo-natal-ativo{background:var(--cor-fundo,var(--fundo,#10151d))}
+@media(max-width:600px){
+  header.topo.mo-natal-cabecalho,header.cabecalho.mo-natal-cabecalho{padding-top:70px}
+  .mo-natal-luzes{height:69px}
+  .mo-natal-enfeites{height:69px}
+  .mo-natal-arvore{width:43px;height:50px;left:7px}
+  .mo-natal-boneco{width:41px;height:48px;right:7px}
+  .mo-natal-papai{display:none}
+  .mo-natal-faixa{font-size:12px;padding:7px 10px}
+  .mo-natal-controle{right:8px;bottom:8px;font-size:11px;padding:8px 10px}
+}
+@media(prefers-reduced-motion:reduce){
+  .mo-natal-lampada{animation:none;opacity:.85;transform:none}
+  .mo-natal-neve{display:none}
+}
+.mo-natal-luzes[hidden],.mo-natal-enfeites[hidden],.mo-natal-faixa[hidden],.mo-natal-neve[hidden]{display:none!important}
+
+/* Aguardando as artes originais aprovadas; não exibir figuras substitutas. */
+.mo-natal-enfeites { display:none!important; }
+
+/* Natal 2026: banner original enviado, sem recorte/recompressão dos pixels.
+   A proporção corresponde SOMENTE ao cabeçalho e à faixa da arte (y: 0-444).
+   O restante do arquivo é a navegação do mockup, que permanece HTML real. */
+header.topo.mo-natal-cabecalho:has(.mo-natal-banner:not([hidden])) {
+  padding-top: 0 !important;
+  background: #071b35;
+  border-bottom-color: #294d6b;
+}
+.mo-natal-banner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2048 / 445;
+  background-image: url("../images/natal-cabecalho-original.webp");
+  background-color: #071b35;
+  background-repeat: no-repeat;
+  background-position: center top;
+  background-size: 100% auto; /* nunca cover: evita cortar estrela/pisca-pisca */
+  overflow: hidden;
+}
+.mo-natal-banner[hidden] {display:none!important}
+.mo-natal-banner-inicio {
+  position: absolute;
+  left: 30%; top: 16%; width: 44%; height: 58%;
+  border: 0; background: transparent;
+  cursor: pointer; z-index: 2;
+}
+.mo-natal-banner-inicio:focus-visible {
+  outline: 3px solid #ffe069;
+  outline-offset: -5px;
+  border-radius: 10px;
+}
+header.topo.mo-natal-cabecalho:has(.mo-natal-banner:not([hidden])) .mo-natal-luzes,
+header.topo.mo-natal-cabecalho:has(.mo-natal-banner:not([hidden])) .mo-natal-enfeites,
+header.topo.mo-natal-cabecalho:has(.mo-natal-banner:not([hidden])) .mo-natal-faixa {
+  display: none !important; /* a faixa vermelha já está integrada na imagem */
+}
+header.topo.mo-natal-cabecalho .topo-navegacao {min-height:57px}
+header.topo.mo-natal-cabecalho .topo-navegacao > .tema-controle {
+  display: inline-flex; flex-shrink: 0;
+  position: static;
+  margin-left: 2px;
+  z-index: 3;
+  background: rgba(255,255,255,.06);
+}
+@media (min-width:601px) {
+  header.topo.mo-natal-cabecalho:has(.mo-natal-banner:not([hidden])) .topo-marca {
+    display:none!important;
+  }
+}
+@media (max-width:600px) {
+  header.topo.mo-natal-cabecalho:has(.mo-natal-banner:not([hidden])) {
+    padding-top: 0 !important;
+  }
+  .mo-natal-banner {
+    /* Mantém a imagem inteira na largura, sem zoom que corte a estrela.
+       Não duplica o slogan nem a faixa vermelha. */
+    width: 100%;
+    aspect-ratio: 2048 / 445;
+    background-size: 100% auto;
+  }
+  .mo-natal-banner-inicio {display:none}
+  header.topo.mo-natal-cabecalho .topo-marca {
+    display:flex;
+    padding:12px 0 8px;
+  }
+  header.topo.mo-natal-cabecalho .topo-marca h1 {font-size:21px}
+}
+@media(prefers-reduced-motion:reduce) {
+  .mo-natal-banner {transition:none}
+}
+
+
+/* Natal 2026 v2 — o mesmo banner aprovado nas páginas de ofertas e cupons. */
+header.cabecalho.mo-natal-cabecalho:has(.mo-natal-banner:not([hidden])) {
+  padding-top: 0 !important;
+  background: #071b35;
+  border-bottom: 1px solid #294d6b;
+}
+header.cabecalho.mo-natal-cabecalho .cabecalho-linha {
+  min-height: 58px;
+  position: relative;
+  z-index: 2;
+}
+header:is(.topo,.cabecalho).mo-natal-cabecalho:has(.mo-natal-banner:not([hidden]))
+  :is(.mo-natal-luzes,.mo-natal-enfeites,.mo-natal-faixa) {
+  display: none !important;
+}
+@media (min-width:601px) {
+  header.cabecalho.mo-natal-cabecalho:has(.mo-natal-banner:not([hidden]))
+    .cabecalho-linha > .marca {
+    display:none; /* a marca já está na arte original */
+  }
+}
+
+/* A foto original NÃO é editada; somente halos independentes são animados. */
+.mo-natal-brilhos {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+  isolation: isolate;
+}
+.mo-natal-brilho {
+  position:absolute;
+  display:block;
+  width: 3.3%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform:translate(-50%,-50%) scale(.7);
+  background:
+    radial-gradient(circle,
+      rgba(255,255,255,.67) 0%,
+      rgba(var(--mo-cor),.87) 14%,
+      rgba(var(--mo-cor),.43) 35%,
+      rgba(var(--mo-cor),0) 73%);
+  opacity:.04;
+  mix-blend-mode:screen;
+  animation: mo-natal-pisca var(--mo-duracao,2s) ease-in-out var(--mo-atraso,0s) infinite alternate;
+  will-change:transform,opacity;
+}
+@keyframes mo-natal-pisca {
+  0%,22% { opacity: .04; transform:translate(-50%,-50%) scale(.7); }
+  62% { opacity: .86; transform:translate(-50%,-50%) scale(1.11); }
+  100% { opacity: .14; transform:translate(-50%,-50%) scale(.87); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .mo-natal-brilho { animation: none; opacity: 0; }
+}
