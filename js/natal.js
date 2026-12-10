@@ -11,16 +11,39 @@
   const cabecalho = document.querySelector("header");
   if (!cabecalho) return;
 
-  const luzes = document.createElement("div");
-  luzes.className = "mo-natal-luzes";
+  // Fio em curvas, sobreposto ao cabeçalho como um pisca-pisca pendurado.
+  const ns = "http://www.w3.org/2000/svg";
+  const luzes = document.createElementNS(ns, "svg");
+  luzes.setAttribute("viewBox", "0 0 1200 66");
+  luzes.setAttribute("preserveAspectRatio", "none");
+  luzes.setAttribute("class", "mo-natal-luzes");
   luzes.setAttribute("aria-hidden", "true");
-  const cores = ["#ff5b58","#ffd369","#52e5a0","#9bd8ff"];
-  for (let i = 0; i < 34; i++) {
-    const lampada = document.createElement("span");
-    lampada.className = "mo-natal-lampada";
+  const fio = document.createElementNS(ns, "path");
+  fio.setAttribute("d", "M 0 7 " +
+    Array.from({length:12},(_,i)=>`Q ${i*100+50} 53 ${(i+1)*100} 7`).join(" "));
+  fio.setAttribute("class", "mo-natal-fio");
+  luzes.appendChild(fio);
+  const cores = ["#ff5b58","#ffe27a","#56ffb0","#9bd8ff","#ff95d5"];
+  for (let i = 0; i <= 48; i++) {
+    const x = i * 25;
+    const posicao = (x % 100) / 100;
+    const yFio = 7 + 92 * posicao * (1-posicao);
+    const soquete = document.createElementNS(ns, "rect");
+    soquete.setAttribute("class", "mo-natal-soquete");
+    soquete.setAttribute("x", String(x-3.5));
+    soquete.setAttribute("y", String(yFio+1));
+    soquete.setAttribute("width", "7");
+    soquete.setAttribute("height", "5");
+    soquete.setAttribute("rx", "2");
+    const lampada = document.createElementNS(ns, "ellipse");
+    lampada.setAttribute("class", "mo-natal-lampada");
+    lampada.setAttribute("cx", String(x));
+    lampada.setAttribute("cy", String(yFio+13));
+    lampada.setAttribute("rx", "6.5");
+    lampada.setAttribute("ry", "9");
     lampada.style.setProperty("--lamp", cores[i % cores.length]);
     lampada.style.setProperty("--atraso", `-${(i * 0.37).toFixed(2)}s`);
-    luzes.appendChild(lampada);
+    luzes.append(soquete,lampada);
   }
   const faixa = document.createElement("div");
   faixa.className = "mo-natal-faixa";
@@ -52,11 +75,11 @@
     if (!ligado || reduzMovimento.matches || !ctx || document.hidden) { animacao=0; return; }
     const dt = Math.min((t - (ultimo || t))/16.67,2); ultimo=t;
     ctx.clearRect(0,0,innerWidth,innerHeight);
-    ctx.fillStyle="rgba(255,255,255,.68)";
+    ctx.fillStyle="rgba(255,255,255,.88)";\n    ctx.strokeStyle="rgba(45,88,125,.45)";\n    ctx.lineWidth=.65;
     for (const f of flocos) {
       f.y += f.v*dt; f.x += Math.sin(f.onda+f.y/55)*0.15*dt;
       if(f.y>innerHeight+5){f.y=-5;f.x=Math.random()*innerWidth}
-      ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();
+      ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();ctx.stroke();
     }
     animacao=requestAnimationFrame(desenhar);
   }
