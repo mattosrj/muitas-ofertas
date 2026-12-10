@@ -1,16 +1,54 @@
-/* Tema sazonal isolado: ativo apenas em dezembro pelo js/natal.js. */
-.mo-natal-luzes{position:relative;display:flex;justify-content:space-around;align-items:flex-start;height:23px;overflow:hidden;background:linear-gradient(180deg,#152b20,#1b1b1b);pointer-events:none;z-index:2}
-.mo-natal-luzes:before{content:"";position:absolute;top:3px;left:0;right:0;height:8px;border-bottom:2px solid #527a53;border-radius:0 0 50% 50%}
-.mo-natal-lampada{position:relative;top:7px;display:block;width:9px;height:13px;border-radius:55% 55% 65% 65%;background:var(--lamp);box-shadow:0 0 7px 2px var(--lamp);animation:mo-natal-brilho 1.7s ease-in-out infinite alternate;animation-delay:var(--atraso)}
-.mo-natal-lampada:before{content:"";position:absolute;top:-3px;left:2px;width:5px;height:4px;border-radius:2px;background:#34503c}
-@keyframes mo-natal-brilho{0%,25%{opacity:.45;box-shadow:0 0 3px var(--lamp)}80%,100%{opacity:1;box-shadow:0 0 12px 3px var(--lamp)}}
-.mo-natal-faixa{background:linear-gradient(100deg,#173825,#762329,#173825);color:#fff;text-align:center;padding:8px 46px 8px 12px;font:600 13px/1.4 Arial,sans-serif;position:relative}
+/* Natal 2026: decoração visual isolada, reversível e sem afetar interações. */
+.mo-natal-luzes{
+  position:absolute;top:0;left:0;width:100%;height:66px;
+  pointer-events:none;z-index:45;overflow:visible;
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.18));
+}
+.mo-natal-fio{fill:none;stroke:#366449;stroke-width:2.5;stroke-linecap:round}
+.mo-natal-soquete{fill:#345342;stroke:#14271c;stroke-width:1}
+.mo-natal-lampada{
+  fill:var(--lamp);stroke:#fff6;stroke-width:.8;
+  filter:drop-shadow(0 0 7px var(--lamp));
+  animation:mo-natal-brilho 1.6s ease-in-out infinite alternate;
+  animation-delay:var(--atraso);transform-box:fill-box;transform-origin:center;
+}
+@keyframes mo-natal-brilho{
+  0%,20%{opacity:.43;filter:drop-shadow(0 0 2px var(--lamp));transform:scale(.96)}
+  80%,100%{opacity:1;filter:drop-shadow(0 0 10px var(--lamp));transform:scale(1.08)}
+}
+.mo-natal-faixa{
+  background:linear-gradient(100deg,#173825,#762329,#173825);
+  color:#fff;text-align:center;padding:8px 12px;
+  font:600 13px/1.4 Arial,sans-serif;position:relative;
+}
 .mo-natal-faixa strong{color:#ffe69b}
-.mo-natal-controle{position:fixed;right:12px;bottom:14px;z-index:10001;cursor:pointer;border:1px solid #e4cc85;border-radius:999px;background:#173825;color:white;padding:9px 12px;font:600 12px Arial,sans-serif;box-shadow:0 4px 18px #0005}
+.mo-natal-controle{
+  position:fixed;right:12px;bottom:14px;z-index:10001;cursor:pointer;
+  border:1px solid #e4cc85;border-radius:999px;background:#173825;
+  color:white;padding:9px 12px;font:600 12px Arial,sans-serif;
+  box-shadow:0 4px 18px #0005;
+}
 .mo-natal-controle:focus-visible{outline:3px solid #ffc400;outline-offset:3px}
 .mo-natal-neve{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999}
-body.mo-natal-ativo .produto,body.mo-natal-ativo .cartao{border-color:color-mix(in srgb,var(--cor-borda,var(--borda,#ccc)) 76%,#bd9a47)}
-@media(max-width:600px){.mo-natal-faixa{font-size:12px;padding:7px 10px}.mo-natal-controle{right:8px;bottom:8px;font-size:11px;padding:8px 10px}}
-@media(prefers-reduced-motion:reduce){.mo-natal-lampada{animation:none;opacity:.85}.mo-natal-neve{display:none}}
-
+body.mo-natal-ativo .produto,body.mo-natal-ativo .cartao{
+  border-color:color-mix(in srgb,var(--cor-borda,var(--borda,#ccc)) 76%,#bd9a47);
+}
+/* Azul-gelo no tema claro: flocos brancos contrastam sem escurecer os cartões. */
+:root[data-theme="light"] body.mo-natal-ativo,
+:root:not([data-theme]) body.mo-natal-ativo{
+  background:linear-gradient(145deg,#c8e2f5 0%,#daeaf4 42%,#b6d4e8 100%) fixed;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme]) body.mo-natal-ativo{background:var(--cor-fundo,var(--fundo,#10151d))}
+}
+:root[data-theme="dark"] body.mo-natal-ativo{background:var(--cor-fundo,var(--fundo,#10151d))}
+@media(max-width:600px){
+  .mo-natal-luzes{height:49px}
+  .mo-natal-faixa{font-size:12px;padding:7px 10px}
+  .mo-natal-controle{right:8px;bottom:8px;font-size:11px;padding:8px 10px}
+}
+@media(prefers-reduced-motion:reduce){
+  .mo-natal-lampada{animation:none;opacity:.85;transform:none}
+  .mo-natal-neve{display:none}
+}
 .mo-natal-luzes[hidden],.mo-natal-faixa[hidden],.mo-natal-neve[hidden]{display:none!important}
