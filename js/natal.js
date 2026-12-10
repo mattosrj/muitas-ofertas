@@ -10,6 +10,31 @@
   try { ligado = localStorage.getItem(chave) !== "off"; } catch {}
   const cabecalho = document.querySelector("header");
   if (!cabecalho) return;
+  // Na página principal, usamos as duas composições originais aprovadas.
+  // A navegação continua HTML real; apenas o cenário natalino é uma imagem.
+  const topoMarca = cabecalho.querySelector(".topo-marca");
+  const topoConteudo = cabecalho.querySelector(".topo-conteudo");
+  const banner = topoMarca && topoConteudo ? document.createElement("div") : null;
+  const tema = topoMarca?.querySelector(".tema-controle");
+  const temaOriginal = tema?.parentElement;
+  if (banner) {
+    banner.className = "mo-natal-banner";
+    const linkLogo = document.createElement("button");
+    linkLogo.type = "button";
+    linkLogo.className = "mo-natal-banner-inicio";
+    linkLogo.setAttribute("aria-label", "Ir ao início do Muitas Ofertas");
+    linkLogo.addEventListener("click", () => document.querySelector("#navInicio")?.click());
+    banner.appendChild(linkLogo);
+  }
+  function organizarTema() {
+    if (!banner || !tema || !temaOriginal) return;
+    if (ligado && window.innerWidth > 600) {
+      if (tema.parentElement !== banner) banner.appendChild(tema);
+    } else if (tema.parentElement !== temaOriginal) {
+      temaOriginal.appendChild(tema);
+    }
+  }
+
 
   // Topo: lâmpadas redondas e ovais, como na nova referência fotográfica.
   // Um único cordão levemente curvo, com soquetes escuros e reflexos de vidro.
@@ -113,7 +138,12 @@
   function atualizar(){
     document.body.classList.toggle("mo-natal-ativo",ligado);
     cabecalho.classList.toggle("mo-natal-cabecalho",ligado);
-    luzes.hidden=!ligado; enfeites.hidden=!ligado; faixa.hidden=!ligado; canvas.hidden=!ligado;
+    luzes.hidden = !ligado || !!banner;
+    enfeites.hidden = true;
+    faixa.hidden = !ligado;
+    canvas.hidden = !ligado;
+    if (banner) banner.hidden = !ligado;
+    organizarTema();
     controle.textContent=ligado?"❄️ Desligar efeitos":"🎄 Ligar Natal";
     controle.setAttribute("aria-pressed",String(ligado));
     parar();
@@ -121,9 +151,14 @@
   }
   controle.addEventListener("click",()=>{ligado=!ligado;try{localStorage.setItem(chave,ligado?"on":"off")}catch{}atualizar()});
   cabecalho.prepend(luzes, enfeites);
-  cabecalho.insertAdjacentElement("afterend",faixa);
+  if (banner && topoConteudo) {
+    cabecalho.insertBefore(banner, topoConteudo);
+    cabecalho.insertBefore(faixa, topoConteudo);
+  } else {
+    cabecalho.insertAdjacentElement("afterend", faixa);
+  }
   document.body.append(canvas,controle);
-  window.addEventListener("resize",()=>{desenharTopo();if(ligado&&!reduzMovimento.matches)dimensoes()},{passive:true});
+  window.addEventListener("resize",()=>{desenharTopo();organizarTema();if(ligado&&!reduzMovimento.matches)dimensoes()},{passive:true});
   document.addEventListener("visibilitychange",atualizar);
   reduzMovimento.addEventListener?.("change",atualizar);
   atualizar();
