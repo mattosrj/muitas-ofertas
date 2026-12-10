@@ -1,7 +1,9 @@
 /* Decoração leve e temporária. Não altera cards, links nem o Supabase. */
 (() => {
   const agora = new Date();
-  if (agora.getMonth() !== 11) return; // Dezembro, horário local do visitante.
+  // Natal 2026 até 05/01/2027; a partir de 06/01 o visual volta ao padrão.
+  const diaLocal = agora.getFullYear() * 10000 + (agora.getMonth() + 1) * 100 + agora.getDate();
+  if (diaLocal < 20261201 || diaLocal >= 20270106) return;
   if (document.body.dataset.moNatal === "off") return;
   const chave = "muitas-ofertas-natal-2026";
   let ligado = true;
