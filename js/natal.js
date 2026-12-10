@@ -11,39 +11,48 @@
   const cabecalho = document.querySelector("header");
   if (!cabecalho) return;
 
-  // O fio fica dentro de uma faixa reservada NO cabeçalho: não cobre a marca.
-  // Lâmpadas em forma de gota/ponta, semelhantes ao pisca-pisca de árvore.
+  // Pisca-pisca multicolorido: fio irregular e lâmpadas variadas.
+  // Fica na área reservada sobre a marca, sem cobrir o título do site.
   const ns = "http://www.w3.org/2000/svg";
   const luzes = document.createElementNS(ns, "svg");
-  luzes.setAttribute("viewBox", "0 0 1200 54");
+  luzes.setAttribute("viewBox", "0 0 1200 48");
   luzes.setAttribute("preserveAspectRatio", "none");
   luzes.setAttribute("class", "mo-natal-luzes");
   luzes.setAttribute("aria-hidden", "true");
+  const controles = [29,35,25,37,31,27,39,28,34,26,36,30];
   const fio = document.createElementNS(ns, "path");
-  const curvas = Array.from({length:12},(_,i)=>
-    `Q ${i*100+50} 36 ${(i+1)*100} 5`).join(" ");
+  const curvas = controles.map((profundidade,i) =>
+    `Q ${i * 100 + 50} ${profundidade} ${(i + 1) * 100} 5`).join(" ");
   fio.setAttribute("d", "M 0 5 " + curvas);
   fio.setAttribute("class", "mo-natal-fio");
   luzes.appendChild(fio);
-  const cores = ["#ff5b58","#ffe27a","#56ffb0","#9bd8ff","#ff95d5"];
+  const cores = ["#ff4343","#ffd32d","#21e573","#2fafff","#f36df3","#ff9334","#16ded4"];
   for (let i = 0; i <= 48; i++) {
     const x = i * 25;
-    const posicao = (x % 100) / 100;
-    const yFio = 5 + 62 * posicao * (1-posicao);
+    const segmento = Math.min(Math.floor(x / 100), 11);
+    const t = (x % 100) / 100;
+    const yFio = 5 + 2 * (controles[segmento] - 5) * t * (1 - t);
     const soquete = document.createElementNS(ns, "rect");
     soquete.setAttribute("class", "mo-natal-soquete");
-    soquete.setAttribute("x", String(x-3.2));
+    soquete.setAttribute("x", String(x-3));
     soquete.setAttribute("y", String(yFio+1));
-    soquete.setAttribute("width", "6.4");
-    soquete.setAttribute("height", "5");
-    soquete.setAttribute("rx", "1.3");
-    // Base arredondada perto do soquete e ponta afilada voltada para baixo.
+    soquete.setAttribute("width", "6");
+    soquete.setAttribute("height", "4.5");
+    soquete.setAttribute("rx", "1.2");
     const lampada = document.createElementNS(ns, "path");
     lampada.setAttribute("class", "mo-natal-lampada");
-    lampada.setAttribute("d", `M ${x-5.6} ${yFio+7} Q ${x-8} ${yFio+11} ${x-4.7} ${yFio+17} L ${x} ${yFio+25} L ${x+4.7} ${yFio+17} Q ${x+8} ${yFio+11} ${x+5.6} ${yFio+7} Z`);
-    lampada.style.setProperty("--lamp", cores[i % cores.length]);
-    lampada.style.setProperty("--atraso", `-${(i * 0.37).toFixed(2)}s`);
-    luzes.append(soquete,lampada);
+    const y = yFio + 5;
+    // Mescla as referências: pequenas gotas pontudas e lâmpadas clássicas.
+    const formato = i % 5 === 0
+      ? `M ${x-5} ${y} Q ${x-8} ${y+8} ${x-4} ${y+13} Q ${x} ${y+20} ${x+4} ${y+13} Q ${x+8} ${y+8} ${x+5} ${y} Z`
+      : `M ${x-4.5} ${y} Q ${x-8} ${y+5} ${x-5} ${y+10} L ${x} ${y+20} L ${x+5} ${y+10} Q ${x+8} ${y+5} ${x+4.5} ${y} Z`;
+    lampada.setAttribute("d", formato);
+    lampada.style.setProperty("--lamp", cores[(i * 3) % cores.length]);
+    lampada.style.setProperty("--atraso", `-${((i * 0.29) % 2.2).toFixed(2)}s`);
+    const brilho = document.createElementNS(ns, "path");
+    brilho.setAttribute("class", "mo-natal-reflexo");
+    brilho.setAttribute("d", `M ${x-2.8} ${y+4} Q ${x-4.6} ${y+7} ${x-2.5} ${y+10}`);
+    luzes.append(soquete,lampada,brilho);
   }
   const faixa = document.createElement("div");
   faixa.className = "mo-natal-faixa";
