@@ -527,60 +527,48 @@ header.topo .navegacao-loja a.mo-campanhas-nav {text-decoration:none}
   }
 }
 
-/* MO-CUPOM-CONTRASTE-v62 — destaque do código e botão de copiar na vitrine. */
+/* MO-CUPOM-CONTRASTE-v65 — igual aos cupons das lojas:
+   área com a cor do card, borda verde pontilhada e apenas Copiar preenchido. */
 .produto-cupom {
-  border: 1px dashed #71b993;
-  background: #edf8f2;
-  color: #174d35;
-  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
+  padding: 9px 11px;
+  margin: 0 0 10px;
+  border: 1px dashed #9cceba;
+  border-radius: 9px;
+  background: var(--cor-card);
+  color: #194d34;
 }
 .produto-cupom > span {
+  flex: 1 1 110px;
+  min-width: 0;
   color: inherit;
   font-weight: 700;
   overflow-wrap: anywhere;
 }
 .botao-copiar-cupom {
   flex: 0 0 auto;
-  background: #146b45;
-  color: #ffffff;
-  border: 1px solid #105737;
-  border-radius: 7px;
-  padding: 8px 12px;
+  padding: 7px 12px;
   min-height: 34px;
-  font-weight: 700;
-  line-height: 1.2;
-  box-shadow: 0 1px 3px rgba(10,70,41,.15);
-  transition: background-color .15s ease, border-color .15s ease;
+  border: 1px solid #105737;
+  border-radius: 6px;
+  background: #146b45;
+  color: #fff;
+  font: 700 12px/1.35 Arial, sans-serif;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(10,70,41,.14);
 }
 .botao-copiar-cupom:hover { background: #0d5436; border-color: #0d5436; }
 .botao-copiar-cupom:active { background: #093c28; }
 .botao-copiar-cupom:focus-visible { outline: 3px solid #ffcc00; outline-offset: 2px; }
-:root[data-theme="dark"] .produto-cupom {
-  background: #19382e;
-  border-color: #497b65;
-  color: #e4fff0;
-}
-:root[data-theme="dark"] .botao-copiar-cupom {
-  background: #1f835a;
-  border-color: #49a77b;
-  color: #ffffff;
-}
-:root[data-theme="dark"] .botao-copiar-cupom:hover { background:#166b48; }
+/* Em ambos os temas, o fundo segue o card; no escuro muda só o texto. */
+:root[data-theme="dark"] .produto-cupom { color: #d5f8e4; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) .produto-cupom {
-    background: #19382e;
-    border-color: #497b65;
-    color: #e4fff0;
-  }
-  :root:not([data-theme]) .botao-copiar-cupom {
-    background: #1f835a;
-    border-color: #49a77b;
-    color: #ffffff;
-  }
-  :root:not([data-theme]) .botao-copiar-cupom:hover { background:#166b48; }
+  :root:not([data-theme]) .produto-cupom { color: #d5f8e4; }
 }
 @media (max-width: 600px) {
-  .produto-cupom { padding: 8px; }
+  .produto-cupom { gap: 7px; padding: 8px; }
   .botao-copiar-cupom { padding: 7px 10px; min-height: 32px; }
 }
