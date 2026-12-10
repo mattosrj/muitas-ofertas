@@ -79,3 +79,66 @@ body.mo-natal-ativo .produto,body.mo-natal-ativo .cartao{
 
 /* Aguardando as artes originais aprovadas; não exibir figuras substitutas. */
 .mo-natal-enfeites { display:none!important; }
+
+/* Banner Natal 2026: imagens recortadas das duas artes aprovadas pelo proprietário.
+   A imagem NÃO contém os controles de busca, cupons ou navegação. */
+header.topo.mo-natal-cabecalho:has(.mo-natal-banner:not([hidden])) {
+  padding-top:0;
+  background:#071b35;
+  border-bottom-color:#294d6b;
+}
+.mo-natal-banner {
+  --altura-banner:clamp(155px,17vw,300px);
+  position:relative;
+  width:100%;
+  height:var(--altura-banner);
+  background:#071b35 url("../images/natal-banner-desktop.webp") center / cover no-repeat;
+  overflow:hidden;
+}
+.mo-natal-banner[hidden]{display:none!important}
+.mo-natal-banner-inicio {
+  position:absolute;left:36%;top:16%;width:36%;height:72%;
+  border:0;background:transparent;cursor:pointer;z-index:2;
+}
+.mo-natal-banner-inicio:focus-visible{
+  outline:3px solid #ffe069;outline-offset:-5px;border-radius:10px;
+}
+.mo-natal-banner > .tema-controle {
+  position:absolute;right:14px;bottom:12px;z-index:4;
+  background:rgba(7,27,53,.75);pointer-events:auto;
+}
+header.topo.mo-natal-cabecalho:has(.mo-natal-banner:not([hidden])) .mo-natal-luzes,
+header.topo.mo-natal-cabecalho:has(.mo-natal-banner:not([hidden])) .mo-natal-enfeites { display:none!important; }
+@media(min-width:601px){
+  header.topo.mo-natal-cabecalho:has(.mo-natal-banner:not([hidden])) .topo-marca {
+    display:none!important;
+  }
+}
+header.topo.mo-natal-cabecalho .mo-natal-faixa{
+  padding:9px 15px;
+  background:linear-gradient(90deg,#a10f1f,#d3172d 48%,#981221);
+  border-top:2px solid #ffe28c;
+  border-bottom:2px solid #b48542;
+}
+header.topo.mo-natal-cabecalho .topo-navegacao {min-height:57px;}
+@media(max-width:600px){
+  header.topo.mo-natal-cabecalho:has(.mo-natal-banner:not([hidden])) {padding-top:0;}
+  .mo-natal-banner {
+    --altura-banner:clamp(92px,27vw,126px);
+    background-image:url("../images/natal-banner-mobile.webp");
+    background-size:cover;
+  }
+  .mo-natal-banner-inicio{display:none}
+  header.topo.mo-natal-cabecalho .mo-natal-faixa {
+    font-size:11px;line-height:1.4;padding:6px 10px;
+  }
+  header.topo.mo-natal-cabecalho .topo-marca {
+    display:flex;
+    padding:12px 0 8px;
+  }
+  header.topo.mo-natal-cabecalho .topo-marca h1 {font-size:21px}
+}
+@media(prefers-reduced-motion:reduce){
+  /* A arte é estática; apenas a animação de neve respeita a preferência do usuário. */
+  .mo-natal-banner{transition:none}
+}
