@@ -5,7 +5,7 @@
   const diaLocal = agora.getFullYear() * 10000 + (agora.getMonth() + 1) * 100 + agora.getDate();
   if (diaLocal < 20261201 || diaLocal >= 20270106) return;
   if (document.body.dataset.moNatal === "off") return;
-  const chave = "muitas-ofertas-natal-2026";
+  const chave = "muitas-ofertas-neve-2026";
   let ligado = true;
   try { ligado = localStorage.getItem(chave) !== "off"; } catch {}
   const cabecalho = document.querySelector("header");
@@ -28,8 +28,10 @@
   }
   function organizarTema() {
     if (!banner || !tema || !temaOriginal) return;
-    if (ligado && window.innerWidth > 600) {
-      if (tema.parentElement !== banner) banner.appendChild(tema);
+    // Controle do tema fora da arte; nenhum botão cobre o banner original.
+    const navegacao = cabecalho.querySelector(".topo-navegacao");
+    if (window.innerWidth > 600 && navegacao) {
+      if (tema.parentElement !== navegacao) navegacao.appendChild(tema);
     } else if (tema.parentElement !== temaOriginal) {
       temaOriginal.appendChild(tema);
     }
@@ -100,7 +102,7 @@
   const controle = document.createElement("button");
   controle.type = "button";
   controle.className = "mo-natal-controle";
-  controle.setAttribute("aria-label", "Ativar ou desativar decoração de Natal");
+  controle.setAttribute("aria-label", "Ativar ou desativar somente a neve");
   const canvas = document.createElement("canvas");
   canvas.className = "mo-natal-neve";
   canvas.setAttribute("aria-hidden", "true");
@@ -135,21 +137,31 @@
     animacao=requestAnimationFrame(desenhar);
   }
   function parar(){cancelAnimationFrame(animacao);animacao=0;ultimo=0;ctx?.clearRect(0,0,innerWidth,innerHeight)}
+  // Banner, decoração e faixa original permanecem sempre visíveis no Natal.
+  // Este botão altera apenas a neve; o estado antigo "desligar Natal" não é reutilizado.
   function atualizar(){
-    document.body.classList.toggle("mo-natal-ativo",ligado);
-    cabecalho.classList.toggle("mo-natal-cabecalho",ligado);
-    luzes.hidden = !ligado || !!banner;
+    document.body.classList.add("mo-natal-ativo");
+    cabecalho.classList.add("mo-natal-cabecalho");
+    luzes.hidden = !!banner;
     enfeites.hidden = true;
-    faixa.hidden = !ligado;
+    faixa.hidden = !!banner;
+    if (banner) banner.hidden = false;
     canvas.hidden = !ligado;
-    if (banner) banner.hidden = !ligado;
     organizarTema();
-    controle.textContent=ligado?"❄️ Desligar efeitos":"🎄 Ligar Natal";
-    controle.setAttribute("aria-pressed",String(ligado));
+    controle.textContent = ligado ? "❄️ Desligar neve" : "❄️ Ligar neve";
+    controle.setAttribute("aria-label", ligado ? "Desligar apenas a neve" : "Ligar a neve");
+    controle.setAttribute("aria-pressed", String(ligado));
     parar();
-    if(ligado&&!reduzMovimento.matches&&!document.hidden&&ctx){dimensoes();animacao=requestAnimationFrame(desenhar)}
+    if (ligado && !reduzMovimento.matches && !document.hidden && ctx) {
+      dimensoes();
+      animacao = requestAnimationFrame(desenhar);
+    }
   }
-  controle.addEventListener("click",()=>{ligado=!ligado;try{localStorage.setItem(chave,ligado?"on":"off")}catch{}atualizar()});
+  controle.addEventListener("click",()=>{
+    ligado = !ligado;
+    try { localStorage.setItem(chave, ligado ? "on" : "off"); } catch {}
+    atualizar();
+  });
   cabecalho.prepend(luzes, enfeites);
   if (banner && topoConteudo) {
     cabecalho.insertBefore(banner, topoConteudo);
