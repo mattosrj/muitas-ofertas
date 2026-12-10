@@ -10,6 +10,11 @@ header.cabecalho.mo-natal-cabecalho{
   pointer-events:none;z-index:2;overflow:visible;
   filter:drop-shadow(0 2px 3px rgba(0,0,0,.18));
 }
+.mo-natal-moldura{
+  position:fixed;inset:0;width:100%;height:100%;
+  pointer-events:none;z-index:40;overflow:hidden;
+  filter:drop-shadow(0 0 3px rgba(0,0,0,.12));
+}
 .mo-natal-fio{fill:none;stroke:#263b2c;stroke-width:2.2;stroke-linecap:round}
 .mo-natal-soquete{fill:#192d24;stroke:#0f2019;stroke-width:1}
 .mo-natal-reflexo{fill:none;stroke:rgba(255,255,255,.72);stroke-width:1.2;stroke-linecap:round;pointer-events:none}
@@ -59,4 +64,4 @@ body.mo-natal-ativo .produto,body.mo-natal-ativo .cartao{
   .mo-natal-lampada{animation:none;opacity:.85;transform:none}
   .mo-natal-neve{display:none}
 }
-.mo-natal-luzes[hidden],.mo-natal-faixa[hidden],.mo-natal-neve[hidden]{display:none!important}
+.mo-natal-luzes[hidden],.mo-natal-moldura[hidden],.mo-natal-faixa[hidden],.mo-natal-neve[hidden]{display:none!important}
