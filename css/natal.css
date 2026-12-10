@@ -152,3 +152,62 @@ header.topo.mo-natal-cabecalho .topo-navegacao > .tema-controle {
 @media(prefers-reduced-motion:reduce) {
   .mo-natal-banner {transition:none}
 }
+
+
+/* Natal 2026 v2 — o mesmo banner aprovado nas páginas de ofertas e cupons. */
+header.cabecalho.mo-natal-cabecalho:has(.mo-natal-banner:not([hidden])) {
+  padding-top: 0 !important;
+  background: #071b35;
+  border-bottom: 1px solid #294d6b;
+}
+header.cabecalho.mo-natal-cabecalho .cabecalho-linha {
+  min-height: 58px;
+  position: relative;
+  z-index: 2;
+}
+header:is(.topo,.cabecalho).mo-natal-cabecalho:has(.mo-natal-banner:not([hidden]))
+  :is(.mo-natal-luzes,.mo-natal-enfeites,.mo-natal-faixa) {
+  display: none !important;
+}
+@media (min-width:601px) {
+  header.cabecalho.mo-natal-cabecalho:has(.mo-natal-banner:not([hidden]))
+    .cabecalho-linha > .marca {
+    display:none; /* a marca já está na arte original */
+  }
+}
+
+/* A foto original NÃO é editada; somente halos independentes são animados. */
+.mo-natal-brilhos {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+  isolation: isolate;
+}
+.mo-natal-brilho {
+  position:absolute;
+  display:block;
+  width: 3.3%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform:translate(-50%,-50%) scale(.7);
+  background:
+    radial-gradient(circle,
+      rgba(255,255,255,.67) 0%,
+      rgba(var(--mo-cor),.87) 14%,
+      rgba(var(--mo-cor),.43) 35%,
+      rgba(var(--mo-cor),0) 73%);
+  opacity:.04;
+  mix-blend-mode:screen;
+  animation: mo-natal-pisca var(--mo-duracao,2s) ease-in-out var(--mo-atraso,0s) infinite alternate;
+  will-change:transform,opacity;
+}
+@keyframes mo-natal-pisca {
+  0%,22% { opacity: .04; transform:translate(-50%,-50%) scale(.7); }
+  62% { opacity: .86; transform:translate(-50%,-50%) scale(1.11); }
+  100% { opacity: .14; transform:translate(-50%,-50%) scale(.87); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .mo-natal-brilho { animation: none; opacity: 0; }
+}
