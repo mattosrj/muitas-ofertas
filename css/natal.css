@@ -12,3 +12,5 @@
 body.mo-natal-ativo .produto,body.mo-natal-ativo .cartao{border-color:color-mix(in srgb,var(--cor-borda,var(--borda,#ccc)) 76%,#bd9a47)}
 @media(max-width:600px){.mo-natal-faixa{font-size:12px;padding:7px 10px}.mo-natal-controle{right:8px;bottom:8px;font-size:11px;padding:8px 10px}}
 @media(prefers-reduced-motion:reduce){.mo-natal-lampada{animation:none;opacity:.85}.mo-natal-neve{display:none}}
+
+.mo-natal-luzes[hidden],.mo-natal-faixa[hidden],.mo-natal-neve[hidden]{display:none!important}
