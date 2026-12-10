@@ -14,7 +14,9 @@
   // A navegação continua HTML real; apenas o cenário natalino é uma imagem.
   const topoMarca = cabecalho.querySelector(".topo-marca");
   const topoConteudo = cabecalho.querySelector(".topo-conteudo");
-  const banner = topoMarca && topoConteudo ? document.createElement("div") : null;
+  // O mesmo cabeçalho ilustrado aparece na página inicial e na página de cupons.
+  const paginaCupons = cabecalho.classList.contains("cabecalho");
+  const banner = ((topoMarca && topoConteudo) || paginaCupons) ? document.createElement("div") : null;
   const tema = topoMarca?.querySelector(".tema-controle");
   const temaOriginal = tema?.parentElement;
   if (banner) {
@@ -23,8 +25,40 @@
     linkLogo.type = "button";
     linkLogo.className = "mo-natal-banner-inicio";
     linkLogo.setAttribute("aria-label", "Ir ao início do Muitas Ofertas");
-    linkLogo.addEventListener("click", () => document.querySelector("#navInicio")?.click());
+    linkLogo.addEventListener("click", () => {
+      if (paginaCupons) window.location.assign("index.html");
+      else document.querySelector("#navInicio")?.click();
+    });
     banner.appendChild(linkLogo);
+
+    // Brilho pulsante posicionado SOBRE as lâmpadas originais da fotografia.
+    // Coordenadas medidas na arte de 2048 px; a faixa visível tem 445 px de altura.
+    // Nenhum pixel do arquivo enviado é alterado nem é necessário carregar um GIF.
+    const lampadas = [
+      [298,35,"76,250,78"], [383,57,"255,55,68"],
+      [556,52,"255,206,58"], [653,36,"27,128,255"],
+      [735,51,"255,66,63"], [829,63,"255,199,58"],
+      [925,57,"255,62,70"], [1025,33,"67,245,74"],
+      [1118,57,"255,65,69"], [1209,60,"255,198,58"],
+      [1303,30,"24,129,255"], [1391,40,"255,64,73"],
+      [1498,61,"70,239,86"], [1592,60,"255,202,66"],
+      [1680,37,"36,142,255"], [1764,34,"78,239,84"],
+      [1873,61,"255,67,71"], [1977,57,"255,198,59"]
+    ];
+    const brilho = document.createElement("span");
+    brilho.className = "mo-natal-brilhos";
+    brilho.setAttribute("aria-hidden", "true");
+    lampadas.forEach(([x,y,cor],indice) => {
+      const foco = document.createElement("span");
+      foco.className = "mo-natal-brilho";
+      foco.style.left = (x / 2048 * 100).toFixed(3) + "%";
+      foco.style.top = (y / 445 * 100).toFixed(3) + "%";
+      foco.style.setProperty("--mo-cor",cor);
+      foco.style.setProperty("--mo-atraso",(-((indice*0.43)%2.8)).toFixed(2)+"s");
+      foco.style.setProperty("--mo-duracao",(1.6+(indice%5)*0.32).toFixed(2)+"s");
+      brilho.appendChild(foco);
+    });
+    banner.appendChild(brilho);
   }
   function organizarTema() {
     if (!banner || !tema || !temaOriginal) return;
@@ -166,6 +200,9 @@
   if (banner && topoConteudo) {
     cabecalho.insertBefore(banner, topoConteudo);
     cabecalho.insertBefore(faixa, topoConteudo);
+  } else if (banner && paginaCupons) {
+    // A navegação da página de cupons continua totalmente clicável abaixo da arte.
+    cabecalho.insertBefore(banner, cabecalho.firstChild);
   } else {
     cabecalho.insertAdjacentElement("afterend", faixa);
   }
