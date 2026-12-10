@@ -42,10 +42,8 @@
     const lampada = document.createElementNS(ns, "path");
     lampada.setAttribute("class", "mo-natal-lampada");
     const y = yFio + 5;
-    // Mescla as referências: pequenas gotas pontudas e lâmpadas clássicas.
-    const formato = i % 5 === 0
-      ? `M ${x-5} ${y} Q ${x-8} ${y+8} ${x-4} ${y+13} Q ${x} ${y+20} ${x+4} ${y+13} Q ${x+8} ${y+8} ${x+5} ${y} Z`
-      : `M ${x-4.5} ${y} Q ${x-8} ${y+5} ${x-5} ${y+10} L ${x} ${y+20} L ${x+5} ${y+10} Q ${x+8} ${y+5} ${x+4.5} ${y} Z`;
+    // Mesmo formato de gota pontiaguda usado nas luzes laterais.
+    const formato = `M ${x-4.5} ${y} Q ${x-8} ${y+5} ${x-4} ${y+11} L ${x} ${y+20} L ${x+4} ${y+11} Q ${x+8} ${y+5} ${x+4.5} ${y} Z`;
     lampada.setAttribute("d", formato);
     lampada.style.setProperty("--lamp", cores[(i * 3) % cores.length]);
     lampada.style.setProperty("--atraso", `-${((i * 0.29) % 2.2).toFixed(2)}s`);
@@ -54,7 +52,7 @@
     brilho.setAttribute("d", `M ${x-2.8} ${y+4} Q ${x-4.6} ${y+7} ${x-2.5} ${y+10}`);
     luzes.append(soquete,lampada,brilho);
   }
-  // Moldura com pisca-pisca nas laterais e na borda inferior da tela.
+  // Luzes laterais somente: sem fileira inferior.
   // Elementos SVG, sem bibliotecas, capturas de clique ou imagens externas.
   const moldura = document.createElementNS(ns, "svg");
   moldura.setAttribute("class", "mo-natal-moldura");
@@ -113,19 +111,7 @@
         adicionarLampada(x, y, lado === "esquerdo" ? -80 : 80);
       }
     }
-    const yBase = h - borda;
-    let d = `M ${borda} ${yBase}`;
-    const passos = Math.max(3, Math.ceil((w - 2*borda) / intervalo));
-    for (let i=0;i<passos;i++) {
-      const x0=borda+i*(w-2*borda)/passos;
-      const x1=borda+(i+1)*(w-2*borda)/passos;
-      d += ` Q ${(x0+x1)/2} ${yBase - (i%2===0?7:3)} ${x1} ${yBase}`;
-    }
-    adicionarFio(d);
-    for (let i=1;i<passos;i++) {
-      const x=borda+i*(w-2*borda)/passos;
-      adicionarLampada(x,yBase-7,180);
-    }
+
   }
   desenharMoldura();
   const faixa = document.createElement("div");
