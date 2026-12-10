@@ -80,8 +80,8 @@ function criarItem(item) {
   const bloco=criar('div','cupom-item');
   if(item.codigo){
     const linha=criar('div','codigo');
-    linha.append(criar('strong','',item.codigo));
-    const btn=criar('button','botao','Copiar cupom');
+    linha.append(criar('strong','',`🎟️ Cupom: ${item.codigo}`));
+    const btn=criar('button','botao','Copiar');
     btn.setAttribute('aria-label', 'Copiar código do cupom');
     btn.type='button';btn.addEventListener('click',()=>copiar(item.codigo,btn));
     linha.append(btn);bloco.append(linha);
