@@ -159,3 +159,84 @@
     outline-offset: 2px;
   }
 }
+
+/* MO-CUPOM-CONTRASTE-v62 — caixa pontilhada para código e botão destacado. */
+.codigo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  padding: 10px;
+  margin: 9px 0 10px;
+  border: 1px dashed #71b993;
+  border-radius: 9px;
+  background: #edf8f2;
+}
+.codigo strong {
+  flex: 1 1 110px;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid #b8dcc9;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #174d35;
+  font-size: 13px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.codigo .botao {
+  flex: 0 0 auto;
+  min-height: 34px;
+  padding: 8px 12px;
+  border: 1px solid #105737;
+  border-radius: 7px;
+  background: #146b45;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: normal;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(10,70,41,.15);
+  transition: background-color .15s ease, border-color .15s ease;
+}
+.codigo .botao:hover { background: #0d5436; border-color: #0d5436; filter: none; }
+.codigo .botao:active { background: #093c28; }
+.codigo .botao:focus-visible { outline: 3px solid #ffcc00; outline-offset: 2px; }
+:root[data-theme=dark] .codigo {
+  background: #19382e;
+  border-color: #497b65;
+}
+:root[data-theme=dark] .codigo strong {
+  color: #e4fff0;
+  border-color: #497b65;
+  background: #244638;
+}
+:root[data-theme=dark] .codigo .botao {
+  color: #ffffff;
+  background: #1f835a;
+  border-color: #49a77b;
+}
+:root[data-theme=dark] .codigo .botao:hover { background: #166b48; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .codigo {
+    background: #19382e;
+    border-color: #497b65;
+  }
+  :root:not([data-theme]) .codigo strong {
+    color: #e4fff0;
+    border-color: #497b65;
+    background: #244638;
+  }
+  :root:not([data-theme]) .codigo .botao {
+    color: #ffffff;
+    background: #1f835a;
+    border-color: #49a77b;
+  }
+  :root:not([data-theme]) .codigo .botao:hover { background: #166b48; }
+}
+@media (max-width: 600px) {
+  .codigo { padding: 8px; gap: 7px; }
+  .codigo strong { flex-basis: 100px; font-size: 12px; }
+  .codigo .botao { min-height: 32px; padding: 7px 10px; }
+}
