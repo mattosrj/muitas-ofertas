@@ -11,47 +11,58 @@
   const cabecalho = document.querySelector("header");
   if (!cabecalho) return;
 
-  // Pisca-pisca multicolorido: fio irregular e lâmpadas variadas.
-  // Fica na área reservada sobre a marca, sem cobrir o título do site.
+  // Pisca-pisca inspirado no fio real: cabo torcido, laços e gotas inclinadas.
+  // Desenhado de acordo com a largura real, evitando distorcer lâmpadas no celular.
   const ns = "http://www.w3.org/2000/svg";
   const luzes = document.createElementNS(ns, "svg");
-  luzes.setAttribute("viewBox", "0 0 1200 48");
-  luzes.setAttribute("preserveAspectRatio", "none");
   luzes.setAttribute("class", "mo-natal-luzes");
   luzes.setAttribute("aria-hidden", "true");
-  const controles = [29,35,25,37,31,27,39,28,34,26,36,30];
-  const fio = document.createElementNS(ns, "path");
-  const curvas = controles.map((profundidade,i) =>
-    `Q ${i * 100 + 50} ${profundidade} ${(i + 1) * 100} 5`).join(" ");
-  fio.setAttribute("d", "M 0 5 " + curvas);
-  fio.setAttribute("class", "mo-natal-fio");
-  luzes.appendChild(fio);
   const cores = ["#ff4343","#ffd32d","#21e573","#2fafff","#f36df3","#ff9334","#16ded4"];
-  for (let i = 0; i <= 48; i++) {
-    const x = i * 25;
-    const segmento = Math.min(Math.floor(x / 100), 11);
-    const t = (x % 100) / 100;
-    const yFio = 5 + 2 * (controles[segmento] - 5) * t * (1 - t);
-    const soquete = document.createElementNS(ns, "rect");
-    soquete.setAttribute("class", "mo-natal-soquete");
-    soquete.setAttribute("x", String(x-3));
-    soquete.setAttribute("y", String(yFio+1));
-    soquete.setAttribute("width", "6");
-    soquete.setAttribute("height", "4.5");
-    soquete.setAttribute("rx", "1.2");
-    const lampada = document.createElementNS(ns, "path");
-    lampada.setAttribute("class", "mo-natal-lampada");
-    const y = yFio + 5;
-    // Mesmo formato de gota pontiaguda usado nas luzes laterais.
-    const formato = `M ${x-4.5} ${y} Q ${x-8} ${y+5} ${x-4} ${y+11} L ${x} ${y+20} L ${x+4} ${y+11} Q ${x+8} ${y+5} ${x+4.5} ${y} Z`;
-    lampada.setAttribute("d", formato);
-    lampada.style.setProperty("--lamp", cores[(i * 3) % cores.length]);
-    lampada.style.setProperty("--atraso", `-${((i * 0.29) % 2.2).toFixed(2)}s`);
-    const brilho = document.createElementNS(ns, "path");
-    brilho.setAttribute("class", "mo-natal-reflexo");
-    brilho.setAttribute("d", `M ${x-2.8} ${y+4} Q ${x-4.6} ${y+7} ${x-2.5} ${y+10}`);
-    luzes.append(soquete,lampada,brilho);
+  function desenharTopo() {
+    const largura = Math.max(280, Math.round(cabecalho.getBoundingClientRect().width));
+    const altura = window.innerWidth <= 600 ? 62 : 76;
+    luzes.setAttribute("viewBox", `0 0 ${largura} ${altura}`);
+    luzes.replaceChildren();
+    const criar = (tipo, classe, atributos, pai = luzes) => {
+      const e = document.createElementNS(ns, tipo);
+      e.setAttribute("class", classe);
+      for (const [k,v] of Object.entries(atributos)) e.setAttribute(k,String(v));
+      pai.appendChild(e);
+      return e;
+    };
+    // Pequenas ondulações e voltas soltas: não é moldura nem barra reta.
+    const passo = window.innerWidth <= 600 ? 72 : 94;
+    const total = Math.max(4, Math.ceil(largura / passo));
+    const yFio = x => 17 + Math.sin(x / 43) * 4 + Math.sin(x / 91 + 1.4) * 3;
+    let caminho = `M -10 ${yFio(-10).toFixed(1)}`;
+    for (let x = 0; x <= largura + 15; x += 12) caminho += ` L ${x} ${yFio(x).toFixed(1)}`;
+    criar("path","mo-natal-fio",{d:caminho});
+    // O segundo traço dá aparência de cabo elétrico com dois fios entrelaçados.
+    let tranca = `M -10 ${(yFio(-10)+1.5).toFixed(1)}`;
+    for (let x = 0; x <= largura + 15; x += 7) tranca += ` L ${x} ${(yFio(x)+1.7*Math.sin(x/5)).toFixed(1)}`;
+    criar("path","mo-natal-fio-secundario",{d:tranca});
+    for (let i=0; i<total; i++) {
+      const x = (i+.45) * largura/total;
+      const y = yFio(x);
+      // Loops irregulares de cabo, como a referência enviada.
+      if (i===1 || (i===Math.floor(total*.68) && total>5)) {
+        const loop = `M ${x-23} ${y.toFixed(1)} C ${x-38} ${y-30}, ${x+12} ${y-37}, ${x+4} ${y-10} C ${x-3} ${y+16}, ${x-25} ${y+18}, ${x-16} ${y+2}`;
+        criar("path","mo-natal-fio",{d:loop});
+      }
+      const inclinacao = [-17,13,-9,20,-14,9][i%6];
+      const pendurada = (i%3===0 ? 6 : i%3===1 ? -5 : 2);
+      const grupo = criar("g","mo-natal-bulbo",{transform:`translate(${x.toFixed(1)} ${(y+pendurada).toFixed(1)}) rotate(${inclinacao})`});
+      criar("path","mo-natal-fio",{d:"M 0 -3 Q -2 1 0 7"},grupo);
+      criar("rect","mo-natal-soquete",{x:-5,y:5,width:10,height:9,rx:1.8},grupo);
+      const lamp = criar("path","mo-natal-lampada",{
+        d:"M -5.5 14 C -8 19 -7.4 24 -4.3 30 C -2.4 34 -1.3 38 0 42 C 1.3 38 2.4 34 4.3 30 C 7.4 24 8 19 5.5 14 Z"
+      },grupo);
+      lamp.style.setProperty("--lamp",cores[(i*3+2)%cores.length]);
+      lamp.style.setProperty("--atraso",`-${((i*.37)%2.3).toFixed(2)}s`);
+      criar("path","mo-natal-reflexo",{d:"M -3.3 19 Q -5 23 -2.7 27"},grupo);
+    }
   }
+  desenharTopo();
   // Luzes laterais somente: sem fileira inferior.
   // Elementos SVG, sem bibliotecas, capturas de clique ou imagens externas.
   const moldura = document.createElementNS(ns, "svg");
@@ -168,7 +179,7 @@
   cabecalho.prepend(luzes);
   cabecalho.insertAdjacentElement("afterend",faixa);
   document.body.append(moldura,canvas,controle);
-  window.addEventListener("resize",()=>{desenharMoldura();if(ligado&&!reduzMovimento.matches)dimensoes()},{passive:true});
+  window.addEventListener("resize",()=>{desenharTopo();desenharMoldura();if(ligado&&!reduzMovimento.matches)dimensoes()},{passive:true});
   document.addEventListener("visibilitychange",atualizar);
   reduzMovimento.addEventListener?.("change",atualizar);
   atualizar();
