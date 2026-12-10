@@ -77,30 +77,5 @@ body.mo-natal-ativo .produto,body.mo-natal-ativo .cartao{
 }
 .mo-natal-luzes[hidden],.mo-natal-enfeites[hidden],.mo-natal-faixa[hidden],.mo-natal-neve[hidden]{display:none!important}
 
-/* Natal: personagens independentes do pisca-pisca, apoiados na área acima da faixa.
-   Mantemos o conteúdo da marca e os links livres; nenhum enfeite nas laterais da tela. */
-header.topo.mo-natal-cabecalho,
-header.cabecalho.mo-natal-cabecalho { padding-top:clamp(128px,14vw,176px); }
-.mo-natal-luzes { height:66px; z-index:4; }
-.mo-natal-enfeites {
-  height:clamp(128px,14vw,176px);
-  inset:0 0 auto 0;
-  z-index:3; overflow:hidden;
-}
-.mo-natal-enfeites .mo-natal-figura {
-  position:absolute; bottom:0;
-  display:block; width:auto; height:clamp(94px,11vw,142px);
-  max-width:22vw; object-fit:contain; object-position:bottom;
-  filter:drop-shadow(0 3px 5px rgba(0,0,0,.28));
-}
-.mo-natal-enfeites .mo-natal-arvore { left:max(14px,calc((100vw - 1150px)/2)); }
-.mo-natal-enfeites .mo-natal-papai { left:max(112px,calc((100vw - 1150px)/2 + 115px)); height:clamp(80px,9vw,120px); }
-.mo-natal-enfeites .mo-natal-boneco { right:max(14px,calc((100vw - 1150px)/2)); height:clamp(90px,10vw,135px); }
-@media(max-width:600px) {
-  header.topo.mo-natal-cabecalho,header.cabecalho.mo-natal-cabecalho {padding-top:102px}
-  .mo-natal-luzes {height:55px}
-  .mo-natal-enfeites{height:102px}
-  .mo-natal-enfeites .mo-natal-arvore {height:79px;max-width:24vw;left:9px}
-  .mo-natal-enfeites .mo-natal-boneco{height:77px;max-width:24vw;right:9px}
-  .mo-natal-enfeites .mo-natal-papai{display:none}
-}
+/* Aguardando as artes originais aprovadas; não exibir figuras substitutas. */
+.mo-natal-enfeites { display:none!important; }
