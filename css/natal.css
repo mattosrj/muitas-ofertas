@@ -3,10 +3,10 @@
 header.topo.mo-natal-cabecalho,
 header.cabecalho.mo-natal-cabecalho{
   position:relative;
-  padding-top:77px;
+  padding-top:80px;
 }
 .mo-natal-luzes{
-  position:absolute;top:0;left:0;width:100%;height:76px;
+  position:absolute;top:0;left:0;width:100%;height:79px;
   pointer-events:none;z-index:2;overflow:visible;
   filter:drop-shadow(0 2px 3px rgba(0,0,0,.18));
 }
@@ -18,6 +18,9 @@ header.cabecalho.mo-natal-cabecalho{
 .mo-natal-fio{fill:none;stroke:#263b2c;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .mo-natal-fio-secundario{fill:none;stroke:#4e5b50;stroke-width:1.15;stroke-linecap:round;opacity:.85}
 .mo-natal-soquete{fill:#192d24;stroke:#0f2019;stroke-width:1}
+.mo-natal-soquete-ranhura{fill:none;stroke:#526357;stroke-width:.85;opacity:.85}
+.mo-natal-reflexo-ponto{fill:#fff;opacity:.68}
+.mo-natal-lampada-topo{stroke:rgba(255,255,255,.36);stroke-width:1.15;filter:drop-shadow(0 0 5px var(--lamp)) drop-shadow(0 0 2px var(--lamp))}
 .mo-natal-reflexo{fill:none;stroke:rgba(255,255,255,.72);stroke-width:1.2;stroke-linecap:round;pointer-events:none}
 .mo-natal-lampada{
   fill:var(--lamp);stroke:#fff6;stroke-width:.8;
@@ -56,8 +59,8 @@ body.mo-natal-ativo .produto,body.mo-natal-ativo .cartao{
 }
 :root[data-theme="dark"] body.mo-natal-ativo{background:var(--cor-fundo,var(--fundo,#10151d))}
 @media(max-width:600px){
-  header.topo.mo-natal-cabecalho,header.cabecalho.mo-natal-cabecalho{padding-top:63px}
-  .mo-natal-luzes{height:62px}
+  header.topo.mo-natal-cabecalho,header.cabecalho.mo-natal-cabecalho{padding-top:70px}
+  .mo-natal-luzes{height:69px}
   .mo-natal-faixa{font-size:12px;padding:7px 10px}
   .mo-natal-controle{right:8px;bottom:8px;font-size:11px;padding:8px 10px}
 }
