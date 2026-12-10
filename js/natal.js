@@ -63,20 +63,12 @@
     }
   }
   desenharTopo();
-  // Personagens separados do fio. Imagens fotográficas com fontes e licenças documentadas.
-  // Árvore: Kelvinsong (CC0); boneco: The Quixotic Potato (CC0);
-  // Papai Noel: CristiDaniel255 (CC BY-SA 4.0), Wikimedia Commons.
+  // Personagens temporariamente omitidos até integrar os arquivos originais aprovados.
+  // Não usar imagens externas genéricas nem SVG infantil em seu lugar.
   const enfeites = document.createElement("div");
   enfeites.className = "mo-natal-enfeites";
   enfeites.setAttribute("aria-hidden", "true");
-  enfeites.innerHTML = `
-    <img class="mo-natal-figura mo-natal-arvore" loading="eager" decoding="async" alt=""
-         src="https://commons.wikimedia.org/wiki/Special:FilePath/Christmas_Tree.png?width=330">
-    <img class="mo-natal-figura mo-natal-papai" loading="eager" decoding="async" alt=""
-         src="https://commons.wikimedia.org/wiki/Special:FilePath/Santa_Claus.png?width=250">
-    <img class="mo-natal-figura mo-natal-boneco" loading="eager" decoding="async" alt=""
-         src="https://commons.wikimedia.org/wiki/Special:FilePath/Snowman.png?width=250">
-  `;
+  enfeites.hidden = true;
   const faixa = document.createElement("div");
   faixa.className = "mo-natal-faixa";
   faixa.innerHTML = '🎄 <strong>Natal de Ofertas!</strong> Encontre promoções e cupons para economizar neste fim de ano. ✨';
