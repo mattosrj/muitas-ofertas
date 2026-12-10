@@ -75,7 +75,9 @@
     if (!ligado || reduzMovimento.matches || !ctx || document.hidden) { animacao=0; return; }
     const dt = Math.min((t - (ultimo || t))/16.67,2); ultimo=t;
     ctx.clearRect(0,0,innerWidth,innerHeight);
-    ctx.fillStyle="rgba(255,255,255,.88)";\n    ctx.strokeStyle="rgba(45,88,125,.45)";\n    ctx.lineWidth=.65;
+    ctx.fillStyle="rgba(255,255,255,.88)";
+    ctx.strokeStyle="rgba(45,88,125,.45)";
+    ctx.lineWidth=.65;
     for (const f of flocos) {
       f.y += f.v*dt; f.x += Math.sin(f.onda+f.y/55)*0.15*dt;
       if(f.y>innerHeight+5){f.y=-5;f.x=Math.random()*innerWidth}
