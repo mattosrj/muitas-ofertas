@@ -3,10 +3,10 @@
 header.topo.mo-natal-cabecalho,
 header.cabecalho.mo-natal-cabecalho{
   position:relative;
-  padding-top:48px;
+  padding-top:77px;
 }
 .mo-natal-luzes{
-  position:absolute;top:0;left:0;width:100%;height:46px;
+  position:absolute;top:0;left:0;width:100%;height:76px;
   pointer-events:none;z-index:2;overflow:visible;
   filter:drop-shadow(0 2px 3px rgba(0,0,0,.18));
 }
@@ -15,7 +15,8 @@ header.cabecalho.mo-natal-cabecalho{
   pointer-events:none;z-index:40;overflow:hidden;
   filter:drop-shadow(0 0 3px rgba(0,0,0,.12));
 }
-.mo-natal-fio{fill:none;stroke:#263b2c;stroke-width:2.2;stroke-linecap:round}
+.mo-natal-fio{fill:none;stroke:#263b2c;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.mo-natal-fio-secundario{fill:none;stroke:#4e5b50;stroke-width:1.15;stroke-linecap:round;opacity:.85}
 .mo-natal-soquete{fill:#192d24;stroke:#0f2019;stroke-width:1}
 .mo-natal-reflexo{fill:none;stroke:rgba(255,255,255,.72);stroke-width:1.2;stroke-linecap:round;pointer-events:none}
 .mo-natal-lampada{
@@ -55,8 +56,8 @@ body.mo-natal-ativo .produto,body.mo-natal-ativo .cartao{
 }
 :root[data-theme="dark"] body.mo-natal-ativo{background:var(--cor-fundo,var(--fundo,#10151d))}
 @media(max-width:600px){
-  header.topo.mo-natal-cabecalho,header.cabecalho.mo-natal-cabecalho{padding-top:42px}
-  .mo-natal-luzes{height:40px}
+  header.topo.mo-natal-cabecalho,header.cabecalho.mo-natal-cabecalho{padding-top:63px}
+  .mo-natal-luzes{height:62px}
   .mo-natal-faixa{font-size:12px;padding:7px 10px}
   .mo-natal-controle{right:8px;bottom:8px;font-size:11px;padding:8px 10px}
 }
