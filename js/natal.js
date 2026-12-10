@@ -54,6 +54,80 @@
     brilho.setAttribute("d", `M ${x-2.8} ${y+4} Q ${x-4.6} ${y+7} ${x-2.5} ${y+10}`);
     luzes.append(soquete,lampada,brilho);
   }
+  // Moldura com pisca-pisca nas laterais e na borda inferior da tela.
+  // Elementos SVG, sem bibliotecas, capturas de clique ou imagens externas.
+  const moldura = document.createElementNS(ns, "svg");
+  moldura.setAttribute("class", "mo-natal-moldura");
+  moldura.setAttribute("aria-hidden", "true");
+  function desenharMoldura() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    if (w < 250 || h < 250) return;
+    moldura.setAttribute("viewBox", `0 0 ${w} ${h}`);
+    moldura.replaceChildren();
+    const compacto = w <= 600;
+    const borda = compacto ? 5 : 9;
+    const intervalo = compacto ? 95 : 66;
+    let indice = 0;
+    function adicionarFio(d) {
+      const p = document.createElementNS(ns, "path");
+      p.setAttribute("d", d);
+      p.setAttribute("class", "mo-natal-fio");
+      moldura.appendChild(p);
+    }
+    function adicionarLampada(x, y, angulo = 0) {
+      const grupo = document.createElementNS(ns, "g");
+      grupo.setAttribute("transform", `translate(${x} ${y}) rotate(${angulo}) scale(${compacto ? 0.67 : 0.85})`);
+      const soquete = document.createElementNS(ns, "rect");
+      soquete.setAttribute("class", "mo-natal-soquete");
+      soquete.setAttribute("x", "-3");
+      soquete.setAttribute("y", "0");
+      soquete.setAttribute("width", "6");
+      soquete.setAttribute("height", "5");
+      soquete.setAttribute("rx", "1.1");
+      const lampada = document.createElementNS(ns, "path");
+      lampada.setAttribute("class", "mo-natal-lampada");
+      lampada.setAttribute("d", "M -4.5 5 Q -8 10 -4 16 L 0 25 L 4 16 Q 8 10 4.5 5 Z");
+      lampada.style.setProperty("--lamp", cores[(indice * 3 + 2) % cores.length]);
+      lampada.style.setProperty("--atraso", `-${((indice * 0.31) % 2.4).toFixed(2)}s`);
+      const reflexo = document.createElementNS(ns, "path");
+      reflexo.setAttribute("class", "mo-natal-reflexo");
+      reflexo.setAttribute("d", "M -2.3 9 Q -4.5 12 -2.1 15");
+      grupo.append(soquete, lampada, reflexo);
+      moldura.appendChild(grupo);
+      indice++;
+    }
+    // Os fios acompanham a borda, com pequenas curvas irregulares.
+    const inicio = compacto ? 82 : 104;
+    const fim = h - (compacto ? 58 : 66);
+    for (const lado of ["esquerdo", "direito"]) {
+      const x = lado === "esquerdo" ? borda : w - borda;
+      let d = `M ${x} ${inicio}`;
+      for (let y = inicio; y < fim; y += intervalo) {
+        const proximo = Math.min(y + intervalo, fim);
+        const desvio = (Math.floor((y-inicio)/intervalo) % 2 === 0 ? 4 : -4);
+        d += ` Q ${x + (lado === "esquerdo" ? desvio : -desvio)} ${(y+proximo)/2} ${x} ${proximo}`;
+      }
+      adicionarFio(d);
+      for (let y = inicio + 18; y < fim - 8; y += intervalo) {
+        adicionarLampada(x, y, lado === "esquerdo" ? -80 : 80);
+      }
+    }
+    const yBase = h - borda;
+    let d = `M ${borda} ${yBase}`;
+    const passos = Math.max(3, Math.ceil((w - 2*borda) / intervalo));
+    for (let i=0;i<passos;i++) {
+      const x0=borda+i*(w-2*borda)/passos;
+      const x1=borda+(i+1)*(w-2*borda)/passos;
+      d += ` Q ${(x0+x1)/2} ${yBase - (i%2===0?7:3)} ${x1} ${yBase}`;
+    }
+    adicionarFio(d);
+    for (let i=1;i<passos;i++) {
+      const x=borda+i*(w-2*borda)/passos;
+      adicionarLampada(x,yBase-7,180);
+    }
+  }
+  desenharMoldura();
   const faixa = document.createElement("div");
   faixa.className = "mo-natal-faixa";
   faixa.innerHTML = '🎄 <strong>Natal de Ofertas!</strong> Encontre promoções e cupons para economizar neste fim de ano. ✨';
@@ -98,7 +172,7 @@
   function atualizar(){
     document.body.classList.toggle("mo-natal-ativo",ligado);
     cabecalho.classList.toggle("mo-natal-cabecalho",ligado);
-    luzes.hidden=!ligado; faixa.hidden=!ligado; canvas.hidden=!ligado;
+    luzes.hidden=!ligado; moldura.hidden=!ligado; faixa.hidden=!ligado; canvas.hidden=!ligado;
     controle.textContent=ligado?"❄️ Desligar efeitos":"🎄 Ligar Natal";
     controle.setAttribute("aria-pressed",String(ligado));
     parar();
@@ -107,8 +181,8 @@
   controle.addEventListener("click",()=>{ligado=!ligado;try{localStorage.setItem(chave,ligado?"on":"off")}catch{}atualizar()});
   cabecalho.prepend(luzes);
   cabecalho.insertAdjacentElement("afterend",faixa);
-  document.body.append(canvas,controle);
-  window.addEventListener("resize",()=>{if(ligado&&!reduzMovimento.matches)dimensoes()},{passive:true});
+  document.body.append(moldura,canvas,controle);
+  window.addEventListener("resize",()=>{desenharMoldura();if(ligado&&!reduzMovimento.matches)dimensoes()},{passive:true});
   document.addEventListener("visibilitychange",atualizar);
   reduzMovimento.addEventListener?.("change",atualizar);
   atualizar();
