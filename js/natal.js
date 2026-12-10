@@ -11,36 +11,36 @@
   const cabecalho = document.querySelector("header");
   if (!cabecalho) return;
 
-  // Fio em curvas, sobreposto ao cabeçalho como um pisca-pisca pendurado.
+  // O fio fica dentro de uma faixa reservada NO cabeçalho: não cobre a marca.
+  // Lâmpadas em forma de gota/ponta, semelhantes ao pisca-pisca de árvore.
   const ns = "http://www.w3.org/2000/svg";
   const luzes = document.createElementNS(ns, "svg");
-  luzes.setAttribute("viewBox", "0 0 1200 66");
+  luzes.setAttribute("viewBox", "0 0 1200 54");
   luzes.setAttribute("preserveAspectRatio", "none");
   luzes.setAttribute("class", "mo-natal-luzes");
   luzes.setAttribute("aria-hidden", "true");
   const fio = document.createElementNS(ns, "path");
-  fio.setAttribute("d", "M 0 7 " +
-    Array.from({length:12},(_,i)=>`Q ${i*100+50} 53 ${(i+1)*100} 7`).join(" "));
+  const curvas = Array.from({length:12},(_,i)=>
+    `Q ${i*100+50} 36 ${(i+1)*100} 5`).join(" ");
+  fio.setAttribute("d", "M 0 5 " + curvas);
   fio.setAttribute("class", "mo-natal-fio");
   luzes.appendChild(fio);
   const cores = ["#ff5b58","#ffe27a","#56ffb0","#9bd8ff","#ff95d5"];
   for (let i = 0; i <= 48; i++) {
     const x = i * 25;
     const posicao = (x % 100) / 100;
-    const yFio = 7 + 92 * posicao * (1-posicao);
+    const yFio = 5 + 62 * posicao * (1-posicao);
     const soquete = document.createElementNS(ns, "rect");
     soquete.setAttribute("class", "mo-natal-soquete");
-    soquete.setAttribute("x", String(x-3.5));
+    soquete.setAttribute("x", String(x-3.2));
     soquete.setAttribute("y", String(yFio+1));
-    soquete.setAttribute("width", "7");
+    soquete.setAttribute("width", "6.4");
     soquete.setAttribute("height", "5");
-    soquete.setAttribute("rx", "2");
-    const lampada = document.createElementNS(ns, "ellipse");
+    soquete.setAttribute("rx", "1.3");
+    // Base arredondada perto do soquete e ponta afilada voltada para baixo.
+    const lampada = document.createElementNS(ns, "path");
     lampada.setAttribute("class", "mo-natal-lampada");
-    lampada.setAttribute("cx", String(x));
-    lampada.setAttribute("cy", String(yFio+13));
-    lampada.setAttribute("rx", "6.5");
-    lampada.setAttribute("ry", "9");
+    lampada.setAttribute("d", `M ${x-5.6} ${yFio+7} Q ${x-8} ${yFio+11} ${x-4.7} ${yFio+17} L ${x} ${yFio+25} L ${x+4.7} ${yFio+17} Q ${x+8} ${yFio+11} ${x+5.6} ${yFio+7} Z`);
     lampada.style.setProperty("--lamp", cores[i % cores.length]);
     lampada.style.setProperty("--atraso", `-${(i * 0.37).toFixed(2)}s`);
     luzes.append(soquete,lampada);
@@ -88,6 +88,7 @@
   function parar(){cancelAnimationFrame(animacao);animacao=0;ultimo=0;ctx?.clearRect(0,0,innerWidth,innerHeight)}
   function atualizar(){
     document.body.classList.toggle("mo-natal-ativo",ligado);
+    cabecalho.classList.toggle("mo-natal-cabecalho",ligado);
     luzes.hidden=!ligado; faixa.hidden=!ligado; canvas.hidden=!ligado;
     controle.textContent=ligado?"❄️ Desligar efeitos":"🎄 Ligar Natal";
     controle.setAttribute("aria-pressed",String(ligado));
@@ -95,7 +96,7 @@
     if(ligado&&!reduzMovimento.matches&&!document.hidden&&ctx){dimensoes();animacao=requestAnimationFrame(desenhar)}
   }
   controle.addEventListener("click",()=>{ligado=!ligado;try{localStorage.setItem(chave,ligado?"on":"off")}catch{}atualizar()});
-  cabecalho.parentNode.insertBefore(luzes,cabecalho);
+  cabecalho.prepend(luzes);
   cabecalho.insertAdjacentElement("afterend",faixa);
   document.body.append(canvas,controle);
   window.addEventListener("resize",()=>{if(ligado&&!reduzMovimento.matches)dimensoes()},{passive:true});
