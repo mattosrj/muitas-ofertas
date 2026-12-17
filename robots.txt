@@ -1,7 +1,6 @@
-# Muitas Ofertas — regras de rastreamento para o site público
 User-agent: *
-Allow: /muitas-ofertas/
-Disallow: /muitas-ofertas/admin/
-Disallow: /muitas-ofertas/supabase/
+Allow: /
+Disallow: /admin/
+Disallow: /supabase/
 
-Sitemap: https://mattosrj.github.io/muitas-ofertas/sitemap.xml
+Sitemap: https://muitasofertas.mattosinfra.com.br/sitemap.xml
