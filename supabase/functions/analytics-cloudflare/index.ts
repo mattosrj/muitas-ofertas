@@ -2,7 +2,7 @@
 // Deploy com --no-verify-jwt: o próprio código valida o token do usuário no Supabase Auth.
 // Nunca exponha CF_ANALYTICS_TOKEN no site, no repositório ou em mensagens.
 const corsHeaders = (origem: string | null) => {
-  const permitido = origem === 'https://mattosrj.github.io' || /^http:\/\/(localhost|127\.0\.0\.1):\d{2,5}$/.test(origem || '');
+  const permitido = origem === 'https://mattosrj.github.io' || origem === 'https://muitasofertas.mattosinfra.com.br' || /^http:\/\/(localhost|127\.0\.0\.1):\d{2,5}$/.test(origem || '');
   return {
     'Access-Control-Allow-Origin': permitido && origem ? origem : 'https://mattosrj.github.io',
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
@@ -69,7 +69,8 @@ Deno.serve(async (req) => {
     const totalVisitas=serie.reduce((t:number,x:{visitas:number})=>t+x.visitas,0);
     const totalPaginas=serie.reduce((t:number,x:{visualizacoes:number})=>t+x.visualizacoes,0);
     const paginas=(account.paginas||[]).filter((x:{dimensions?:{requestPath?:string,requestHost?:string}})=>
-      x.dimensions?.requestHost==='mattosrj.github.io' && (x.dimensions?.requestPath||'').startsWith('/muitas-ofertas/'))
+      ((x.dimensions?.requestHost==='mattosrj.github.io' && (x.dimensions?.requestPath||'').startsWith('/muitas-ofertas/')) ||
+       (x.dimensions?.requestHost==='muitasofertas.mattosinfra.com.br' && !(x.dimensions?.requestPath||'').startsWith('/admin/')))
       .map((x:{dimensions:{requestPath:string},count?:number})=>({nome:x.dimensions.requestPath,visualizacoes:Number(x.count||0)}))
       .slice(0,10);
     const origens=(account.origens||[]).map((x:{dimensions?:{refererHost?:string},count?:number})=>({
