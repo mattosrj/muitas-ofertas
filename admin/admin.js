@@ -22,7 +22,7 @@ const botaoSalvar = $("btn-salvar");
 let ofertas = [];
 let produtoEmEdicao = null;
 let produtoEmEdicaoOriginal = null;
-let somentePendentes = false;
+let somentePendentes = new URLSearchParams(location.search).get('pendentes')==='mattos';
 let buscaImagemSeq = 0, timerImagem, controleImagem, imagemAuto = '';
 let categoriasAtivas = [];
 const NOVA_CATEGORIA = '__nova__';
@@ -140,7 +140,7 @@ function atualizarPendencias() {
   const total = ofertas.filter(p=>!p.publicado).length;
   $('aviso-pendencias').hidden = total === 0 && !somentePendentes;
   $('texto-pendencias').textContent = total === 1 ? 'Você tem 1 oferta aguardando publicação.' : `Você tem ${total} ofertas aguardando publicação.`;
-  $('btn-pendentes').textContent = somentePendentes ? 'Ver todas' : 'Ver pendentes';
+  $('btn-pendentes').textContent = somentePendentes ? 'Ver todas' : 'Ver pendentes do Mattos';
 }
 $('btn-pendentes').addEventListener('click',()=>{ somentePendentes=!somentePendentes; atualizarPendencias(); filtrarOfertas(); $('status-lista').scrollIntoView({block:'center',behavior:'smooth'}); });
 function cancelarBuscaImagem() { ++buscaImagemSeq; clearTimeout(timerImagem); controleImagem?.abort(); }
