@@ -11,7 +11,7 @@ Endereço anterior (manter acessível durante a transição): https://mattosrj.g
 4. Branch de produção: `main`.
 5. Framework: `None`. Build command: vazio. Build output directory: raiz do repositório (`/` na interface que já apresenta a barra ou `.`, conforme o campo). Root directory: padrão.
 6. Publicar e conferir a URL `*.pages.dev` que o painel realmente criar (não presumir que estará disponível).
-7. Conferir `/`, `/cupons.html`, carregamento das imagens, produtos, cupons, tema e o acesso a `/admin/`.
+7. Conferir `/`, `/cupons` (e confirmar o redirecionamento de `/cupons.html`), carregamento das imagens, produtos, cupons, tema e o acesso a `/admin/`.
 8. Pages > projeto > Custom domains > Set up a custom domain > `muitasofertas.mattosinfra.com.br`. Como a zona `mattosinfra.com.br` já está na Cloudflare, confirmar o CNAME automático e o certificado SSL.
 9. Fazer as correções de SEO desta branch **somente depois de validar o Pages e o domínio**; então mesclar a PR na `main`.
 
