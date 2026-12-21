@@ -27,6 +27,9 @@ BEGIN
   IF EXISTS (SELECT 1 FROM public.mo_achados_diana WHERE url_origem=NEW.url_origem) THEN
     RETURN NEW;
   END IF;
+  IF (SELECT count(*) FROM public.mo_achados_diana WHERE estado='pendente') >= 20 THEN
+    RAISE EXCEPTION 'A fila da Diana já tem 20 pendentes. Aprove ou descarte um achado antes de adicionar outro.';
+  END IF;
   IF (SELECT count(*) FROM public.mo_achados_diana
       WHERE (adicionado_em AT TIME ZONE 'America/Sao_Paulo')::date =
             (now() AT TIME ZONE 'America/Sao_Paulo')::date) >= 15 THEN

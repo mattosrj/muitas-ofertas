@@ -15,4 +15,4 @@ Aplique `supabase/fila-diana-v1.sql` apenas a uma base de teste que já tenha `p
 
 O preço da coleta aparece com data. O valor pode ser atualizado antes de publicar. A URL comum é apenas para conferência; o catálogo recebe só o link de afiliado escolhido pelo administrador. A verificação de formato não garante comissão. Duplicatas por URL normalizada são ignoradas. Sem chave privilegiada no navegador e sem alterações no catálogo ao importar.
 
-O limite de 15 novos achados por dia em Brasília não acumula. Publicar ou descartar não reinicia o limite do dia. O teto de pendências de uma futura automação deve ser definido antes de programá-la; esta prévia não ativa a busca diária.
+O limite de 15 novos achados por dia em Brasília não acumula. Publicar ou descartar não reinicia o limite do dia. A fila da Diana aceita até 20 pendentes. A busca proposta é diária às 06:00 de Brasília: adicionar no máximo o menor valor entre a cota diária restante e as vagas na fila; se a fila estiver cheia, aguardar a próxima execução abaixo de 20. Esta prévia não ativa a busca diária nem publica automaticamente.

@@ -52,7 +52,7 @@ async function carregar(notice=''){
   const {data,error}=await db.from(table).select('id,nome,url_origem,preco_encontrado,coletado_em').eq('estado','pendente').order('coletado_em',{ascending:false}).limit(200);
   if(error){msg((notice?notice+' ':'')+'Não foi possível carregar a fila. Confira a migração e sua sessão.');return;}
   $('lista').replaceChildren(...(data.length?data.map(card):[el('p','Nenhum achado pendente.')]));
-  msg((notice?notice+' ':'')+data.length+' achado(s) pendente(s).');
+  msg((notice?notice+' ':'')+data.length+' de 20 pendentes da Diana.');
 }
 $('import-form').addEventListener('submit',async e=>{
   e.preventDefault();
