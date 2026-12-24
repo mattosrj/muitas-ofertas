@@ -49,8 +49,8 @@ END $$;
 DELETE FROM public.mo_conta_coleta;
 SET ROLE authenticated;
 SET qa.uid='00000000-0000-0000-0000-000000000002';
-DO $ BEGIN
+DO $$ BEGIN
  BEGIN PERFORM public.mo_coleta_diana(); RAISE EXCEPTION 'revogação falhou'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
-END $;
+END $$;
 RESET ROLE;
 SELECT 'PASS SQL';
