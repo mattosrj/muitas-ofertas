@@ -40,9 +40,11 @@ async function copiarMensagem(produto, botao) {
   try {
     await navigator.clipboard.writeText(gerarMensagem(produto));
     feedbackCopiaWhatsApp(botao, true);
+    return true;
   } catch (erro) {
     console.error('Falha ao copiar mensagem para o WhatsApp:', erro);
     feedbackCopiaWhatsApp(botao, false);
+    return false;
   } finally {
     botao.disabled = false;
   }
