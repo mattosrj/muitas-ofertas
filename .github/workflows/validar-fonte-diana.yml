@@ -1,0 +1,23 @@
+name: Verificar fonte da fila da Diana
+on:
+  push:
+    branches: [feature/coleta-diana]
+    paths: ['.github/workflows/validar-fonte-diana.yml']
+permissions: {}
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Conferir disponibilidade pública e estrutura
+        shell: python
+        run: |
+          import urllib.request, re
+          with urllib.request.urlopen('https://www.mercadolivre.com.br/ofertas',timeout=20) as r:
+              html=r.read(6000000).decode('utf-8','replace')
+              print(r.status, r.url.split('?')[0][:90],len(html))
+              for tag in ['poly-card','poly-component__title','andes-money-amount','/p/MLB','MLB-','application/ld+json','promotion-item','captcha']:
+                  print(tag,html.count(tag))
+              print(re.findall('<title>(.*?)</title>',html)[:1])
+              i=html.find('poly-component__title')
+              if i>0: print(re.sub(r'\?[^"]+','',html[i-65:i+1450])[:1250])
