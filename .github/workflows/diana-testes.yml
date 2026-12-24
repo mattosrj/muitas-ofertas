@@ -21,7 +21,9 @@ jobs:
         with:
           persist-credentials: false
       - run: node --test tests/diana/*.test.mjs
-      - run: bash tests/diana/check.sh
+      - run: |
+          bash tests/diana/check.sh
+          node tests/diana/integracao.mjs
         env:
           PGHOST: localhost
           PGUSER: postgres
