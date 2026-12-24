@@ -1,0 +1,29 @@
+name: Diana - testes isolados
+on:
+  push:
+    branches: [feature/diana-api]
+permissions:
+  contents: read
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: diana_teste
+          POSTGRES_PASSWORD: teste_local
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 3s --health-timeout 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: node --test tests/diana/*.test.mjs
+      - run: bash tests/diana/check.sh
+        env:
+          PGHOST: localhost
+          PGUSER: postgres
+          PGPASSWORD: teste_local
+          PGDATABASE: diana_teste
