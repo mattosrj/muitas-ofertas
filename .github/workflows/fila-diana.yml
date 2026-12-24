@@ -1,0 +1,93 @@
+name: Supabase - fila da Diana v1
+on:
+  push:
+    branches: [feature/validar-fila-diana, main]
+    paths:
+      - '.github/workflows/fila-diana.yml'
+      - 'supabase/fila-diana-v1.sha256'
+  workflow_dispatch:
+    inputs:
+      operacao:
+        description: Operação
+        type: choice
+        options: [validar, aplicar]
+        default: validar
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: supabase-fila-diana
+  cancel-in-progress: false
+jobs:
+  fila:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Conferir arquivo, projeto e histórico de migrações
+        shell: python
+        env:
+          TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          PROJECT: ${{ vars.SUPABASE_PROJECT_REF }}
+          MODE: ${{ inputs.operacao }}
+        run: |
+          import hashlib, json, os, pathlib, http.client
+          env = os.environ
+          project = env['PROJECT']
+          if project != 'gtifivpqkmuofhdnkotn' or not env['TOKEN']:
+              raise SystemExit('Projeto incorreto ou token ausente')
+          path = pathlib.Path('supabase/fila-diana-v1.sql')
+          sql = path.read_bytes()
+          digest = '636dd01261e2e43ad6e3abbf95a0135ac8f9fab7d2109841c5f52e297a045383'
+          if hashlib.sha256(sql).hexdigest() != digest:
+              raise SystemExit('SQL diferente da versão revisada')
+          name = 'mo_fila_diana_v1'
+          def api(data=None):
+              conn = http.client.HTTPSConnection('api.supabase.com', timeout=190)
+              try:
+                  conn.request('GET' if data is None else 'POST',
+                      f'/v1/projects/{project}/database/migrations',
+                      None if data is None else json.dumps(data),
+                      {'Authorization': 'Bearer ' + env['TOKEN'], 'Content-Type': 'application/json'})
+                  response = conn.getresponse()
+                  print('Histórico' if data is None else 'Migração', response.status)
+                  if response.status != 200:
+                      raise SystemExit('Erro no Supabase. Confira o histórico antes de repetir.')
+                  if data is None:
+                      return json.loads(response.read())
+              finally:
+                  conn.close()
+          def registered():
+              rows = api()
+              if not isinstance(rows, list) or any(not isinstance(r, dict) or 'version' not in r for r in rows):
+                  raise SystemExit('Histórico inesperado')
+              return any(r.get('name') == name for r in rows)
+          if registered():
+              print('Migração já registrada. Nenhuma escrita.')
+              raise SystemExit(0)
+          marker = path.with_suffix('.sha256')
+          event = env['GITHUB_EVENT_NAME']
+          apply = (event == 'workflow_dispatch' and env['MODE'] == 'aplicar') or (
+              event == 'push' and marker.exists() and marker.read_text().strip() == digest)
+          if not apply or env['GITHUB_REF'] != 'refs/heads/main':
+              print('Arquivo e histórico conferidos. Nenhuma escrita. Dependências verificadas na aplicação.')
+              raise SystemExit(0)
+          # A API de migrações gerencia a transação. Evita COMMIT antecipado.
+          checks = """
+          DO $check$
+          BEGIN
+            PERFORM id, papel FROM public.perfis WHERE false;
+            PERFORM nome, preco, loja, link, publicado FROM public.produtos WHERE false;
+            IF to_regclass('public.mo_achados_diana') IS NOT NULL THEN
+              RAISE EXCEPTION 'Fila já existe';
+            END IF;
+          END;
+          $check$;
+          """
+          body = sql.decode().strip().removeprefix('BEGIN;').removesuffix('COMMIT;')
+          api({'name': name, 'query': checks + body})
+          if not registered():
+              raise SystemExit('Registro não confirmado. Verifique o histórico antes de repetir.')
+          print('Migração confirmada no histórico.')
