@@ -9,6 +9,48 @@ const brl=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
 const date=new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short',timeZone:'America/Sao_Paulo'});
 function el(tag,text){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;}
 function label(text,field){const n=el('label',text);n.append(field);return n;}
+function previaAfiliado(link,origem){
+  const box=el('div'), status=el('p','Cole o link para conferir a foto do produto.');
+  status.setAttribute('role','status');
+  let timer, current;
+  box.append(status);
+  link.addEventListener('input',()=>{
+    clearTimeout(timer);
+    current?.abort();
+    box.replaceChildren(status);
+    status.textContent=link.value.trim()?'Confira o formato do link de afiliado.':'Cole o link para conferir a foto do produto.';
+    let url;
+    try { url=urlAfiliado(link.value,origem); } catch { return; }
+    const ctrl=new AbortController();
+    current=ctrl;
+    status.textContent='Buscando foto do anúncio…';
+    timer=setTimeout(async()=>{
+      const timeout=setTimeout(()=>ctrl.abort(),12000);
+      try{
+        const r=await fetch('https://muitas-ofertas-imagens.mattosde.workers.dev/?url='+encodeURIComponent(url),
+          {signal:ctrl.signal,referrerPolicy:'no-referrer'});
+        const data=await r.json();
+        if(!r.ok||!data.sucesso||!data.imagem)throw new Error();
+        const src=new URL(data.imagem);
+        if(src.protocol!=='https:'||src.username||src.password||src.port)throw new Error();
+        const img=el('img');
+        img.alt='Prévia do produto do link de afiliado';
+        img.referrerPolicy='no-referrer';
+        img.src=src.href;
+        await img.decode();
+        if(current!==ctrl||ctrl.signal.aborted)return;
+        box.replaceChildren(img,status);
+        status.textContent='Confira se a foto corresponde ao anúncio original.';
+      }catch{
+        if(current===ctrl)status.textContent='Foto indisponível. Confira o anúncio antes de publicar.';
+      }finally{clearTimeout(timeout);}
+    },450);
+    ctrl.signal.addEventListener('abort',()=>{
+      status.textContent='Foto indisponível. Confira o anúncio antes de publicar.';
+    },{once:true});
+  });
+  return box;
+}
 function card(row){
   const article=el('article'), original=el('a','Conferir anúncio original'), form=el('form');
   original.href=row.url_origem;original.target='_blank';original.rel='noopener noreferrer';
@@ -26,7 +68,6 @@ function card(row){
     if(working||!agree.checked)return;
     try{
       const preco=validarPreco(price.value), afiliado=urlAfiliado(link.value,row.url_origem);
-      if(!confirm('Publicar no catálogo por '+brl.format(preco)+'?'))return;
       working=true;buttons();feedback.textContent='Publicando…';
       const {error}=await db.rpc('mo_publicar_achado_diana',{p_id:row.id,p_link:afiliado,p_preco:preco});
       if(error)throw error;
@@ -44,7 +85,7 @@ function card(row){
     }catch(err){feedback.textContent=err.message||'Falha ao descartar.';}
     finally{working=false;buttons();}
   });
-  form.append(label('Preço conferido (R$)',price),label('Seu link de afiliado',link),label('Confirmei o preço e as condições atuais no anúncio. ',agree),publish,discard,feedback);
+  form.append(label('Preço conferido (R$)',price),label('Seu link de afiliado',link),previaAfiliado(link,row.url_origem),label('Confirmei o preço e as condições atuais no anúncio. ',agree),publish,discard,feedback);
   article.append(el('h3',row.nome),el('p','Mercado Livre · '+brl.format(row.preco_encontrado)+' encontrado em '+date.format(new Date(row.coletado_em))+' (Brasília)'),original,form);
   return article;
 }
