@@ -26,6 +26,9 @@ DO $$ DECLARE lote jsonb; resposta jsonb; BEGIN
  ASSERT (resposta->>'novos')::int=15 AND (resposta->>'vagas')::int=0;
  ASSERT (public.mo_coleta_diana(lote)->>'novos')::int=0;
  ASSERT NOT EXISTS(SELECT FROM public.mo_achados_diana);
+ UPDATE public.mo_achados_diana SET estado='descartado', produto_id='1',copiado_em=now();
+ ASSERT NOT FOUND;
+ BEGIN DELETE FROM public.mo_achados_diana; RAISE EXCEPTION 'exclusão indevida'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
  BEGIN PERFORM public.mo_publicar_achado_diana(1,'https://meli.la/abc',10); RAISE EXCEPTION 'publicação indevida'; EXCEPTION WHEN raise_exception THEN IF SQLERRM NOT LIKE 'Acesso administrativo%' THEN RAISE; END IF; END;
 END $$;
 SET qa.uid='00000000-0000-0000-0000-000000000001';
@@ -43,4 +46,11 @@ INSERT INTO public.mo_achados_diana(nome,url_origem,preco_encontrado,coletado_em
 DO $$ BEGIN
  BEGIN INSERT INTO public.mo_achados_diana(nome,url_origem,preco_encontrado,coletado_em) VALUES ('extra','https://www.mercadolivre.com.br/p/extra',10,now()); RAISE EXCEPTION 'limite ignorado'; EXCEPTION WHEN raise_exception THEN IF SQLERRM NOT LIKE 'A fila da Diana%' THEN RAISE; END IF; END;
 END $$;
+DELETE FROM public.mo_conta_coleta;
+SET ROLE authenticated;
+SET qa.uid='00000000-0000-0000-0000-000000000002';
+DO $ BEGIN
+ BEGIN PERFORM public.mo_coleta_diana(); RAISE EXCEPTION 'revogação falhou'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+END $;
+RESET ROLE;
 SELECT 'PASS SQL';
