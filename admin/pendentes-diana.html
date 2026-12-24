@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex, nofollow"><title>Pendentes da Diana | Muitas Ofertas</title>
+  <link rel="stylesheet" href="../css/style.css"><script defer src="../js/tema.js"></script>
+  <style>
+    body{margin:0;font:1rem system-ui,sans-serif} main{max-width:56rem;margin:auto;padding:1rem}
+    article,section{border:1px solid currentColor;border-radius:.6rem;padding:1rem;margin-block:1rem}
+    input,textarea{box-sizing:border-box;width:100%;max-width:40rem;font:inherit} input[type=checkbox]{width:auto}
+    button{font:inherit;padding:.6rem;margin:.25rem} label{display:block;margin-block:.6rem}
+    [hidden]{display:none!important}
+  </style>
+</head>
+<body><main>
+  <p><a href="./index.html?pendentes=mattos">← Pendentes do Mattos</a></p>
+  <h1>Pendentes da Diana</h1><p id="status" role="status">Verificando acesso administrativo…</p>
+  <div id="painel" hidden>
+    <p>Os achados são privados. Limites: 15 novos achados por dia, no horário de Brasília, e até 20 pendentes da Diana. Confira o preço do anúncio, cole seu link de afiliado e escolha o que publicar.</p>
+    <section aria-labelledby="importar"><h2 id="importar">Importar achados</h2>
+      <form id="import-form"><label for="lote">Cole o lote JSON que a Diana preparou</label>
+        <textarea id="lote" rows="5" required spellcheck="false"></textarea><button type="submit">Adicionar à fila</button>
+      </form>
+    </section>
+    <section aria-labelledby="aguardando"><h2 id="aguardando">Aguardando revisão</h2><div id="lista"></div></section>
+  </div>
+</main><script type="module" src="./pendentes-diana.js"></script></body></html>
