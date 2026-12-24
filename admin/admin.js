@@ -1,3 +1,4 @@
+import { gerarMensagem, copiarMensagem } from './mensagem-oferta.mjs';
 
 import { createClient } from
   "https://esm.sh/@supabase/supabase-js@2";
@@ -534,52 +535,6 @@ formularioProduto.addEventListener(
 );
 
 // GERAR MENSAGEM DO WHATSAPP
-function gerarMensagem(produto) {
-  const preco = moeda.format(produto.preco);
-
-  return [
-    `🛍️ ${produto.nome}`,
-    "",
-    `👉 Veja esta oferta em ${produto.loja}`,
-    "",
-    produto.preco_anterior != null && Number(produto.preco_anterior)>Number(produto.preco)
-      ? `💰 De: ~${moeda.format(produto.preco_anterior)}~ por *${preco}*`
-      : `💰 ${preco}`,
-    ...(produto.codigo_cupom ? ["", `🎟️ Cupom: ${produto.codigo_cupom}`] : []),
-    "",
-    `🔗 ${produto.link}`,
-    "",
-    "#publi - Comprando pelo link você economiza e ajuda nosso trabalho.",
-    "Produto sujeito a alterações de preço e estoque"
-  ].join("\n");
-}
-
-// Confirmação discreta no próprio botão, sem interromper o usuário com um popup.
-function feedbackCopiaWhatsApp(botao, copiado) {
-  clearTimeout(botao._timerFeedbackCopia);
-  botao.classList.remove('copia-confirmada', 'copia-falhou');
-  botao.classList.add(copiado ? 'copia-confirmada' : 'copia-falhou');
-  botao.textContent = copiado ? '✓ Copiado!' : 'Não foi possível copiar';
-  botao._timerFeedbackCopia = setTimeout(() => {
-    botao.classList.remove('copia-confirmada', 'copia-falhou');
-    botao.textContent = '📋 Copiar WhatsApp';
-  }, 1900);
-}
-
-async function copiarMensagem(produto, botao) {
-  if (botao.disabled) return;
-  botao.disabled = true;
-  try {
-    await navigator.clipboard.writeText(gerarMensagem(produto));
-    feedbackCopiaWhatsApp(botao, true);
-  } catch (erro) {
-    console.error('Falha ao copiar mensagem para o WhatsApp:', erro);
-    feedbackCopiaWhatsApp(botao, false);
-  } finally {
-    botao.disabled = false;
-  }
-}
-
 // CRIAR CARD VISUAL
 function criarCard(produto) {
   const card = document.createElement("article");
@@ -628,8 +583,26 @@ function criarCard(produto) {
   botaoWhatsApp.textContent = "📋 Copiar WhatsApp";
   botaoWhatsApp.className = "secundario";
 
-  botaoWhatsApp.addEventListener("click", () => {
-    copiarMensagem(produto, botaoWhatsApp);
+  if(produto.copiaDianaPendente && produto.publicado){
+    botaoWhatsApp.classList.add('copia-diana');
+    botaoWhatsApp.title='Achado da Diana aguardando cópia';
+    botaoWhatsApp.setAttribute('aria-label','Copiar WhatsApp — Achado da Diana aguardando cópia');
+  }
+  botaoWhatsApp.addEventListener("click", async () => {
+    const ok=await copiarMensagem(produto, botaoWhatsApp);
+    if(!ok || !produto.copiaDianaPendente || !produto.publicado)return;
+    produto.copiaDianaPendente=false;
+    botaoWhatsApp.classList.remove('copia-diana','copia-confirmada');
+    botaoWhatsApp.removeAttribute('aria-label');
+    botaoWhatsApp.removeAttribute('title');
+    try{
+      const {error,data}=await supabase.from('mo_achados_diana')
+        .update({copiado_em:new Date().toISOString()})
+        .eq('produto_id',String(produto.id)).eq('estado','publicado').select('id').single();
+      if(error||!data)throw new Error();
+    }catch{
+      $('status-lista').textContent='Texto copiado. Não foi possível salvar a marcação. O verde pode voltar ao atualizar.';
+    }
   });
 
   // Publicar ou tirar do ar: mantém o cadastro, sem apagar a oferta.
@@ -719,6 +692,12 @@ function criarCard(produto) {
   });
   acoes.append(botaoEditar, botaoWhatsApp, botaoPublicar, enviarAoGrupo, botaoApagar);
 
+  if(produto.achadoDiana){
+    const selo=document.createElement('strong');
+    selo.className='selo-diana';
+    selo.textContent='Achado da Diana';
+    card.append(selo);
+  }
   card.append(nome, preco);
   if (produto.codigo_cupom) {
     const visualizacaoCupom = document.createElement("p");
@@ -766,6 +745,20 @@ async function carregarOfertas() {
   }
 
   const todas=data||[];
+  // A relação fica na fila privada. Nunca inferir a origem pelo nome.
+  const ids=new Map();
+  let origemIndisponivel=false;
+  for(let i=0;i<todas.length;i+=50){
+    const {data:refs,error:falha}=await supabase.from('mo_achados_diana')
+      .select('produto_id,copiado_em').eq('estado','publicado')
+      .in('produto_id',todas.slice(i,i+50).map(p=>String(p.id)));
+    if(falha){origemIndisponivel=true;break;}
+    for(const ref of refs)ids.set(String(ref.produto_id),ref.copiado_em);
+  }
+  for(const p of todas){
+    p.achadoDiana=ids.has(String(p.id));
+    p.copiaDianaPendente=p.achadoDiana && ids.get(String(p.id))===null;
+  }
   const foraDoAr=todas.filter(p=>Boolean(p.encerrado_em));
   ofertas=todas.filter(p=>!p.encerrado_em);
   $('contador-fora-do-ar').textContent=`(${foraDoAr.length})`;
@@ -777,7 +770,7 @@ async function carregarOfertas() {
 
   
 filtrarOfertas();
-
+  if(origemIndisponivel)status.textContent+=' • Marcação de cópia parcialmente indisponível.';
 }
 
 $("btn-atualizar").addEventListener(
