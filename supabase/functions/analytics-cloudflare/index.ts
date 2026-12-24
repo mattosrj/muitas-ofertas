@@ -16,17 +16,32 @@ const resposta = (status: number, dados: unknown, cabecalhos: Record<string,stri
   new Response(JSON.stringify(dados), {status,headers:{...cabecalhos,'Content-Type':'application/json; charset=utf-8'}});
 const QUERY = `query Analiticos($account: string!, $site: string!, $start: Date!, $end: Date!) {
   viewer { accounts(filter: { accountTag: $account }) {
-    dias: rumPageloadEventsAdaptiveGroups(filter: {siteTag:$site,date_geq:$start,date_leq:$end}, limit:35,orderBy:[date_ASC]) {
-      count sum { visits } dimensions { date }
-    }
-    paginas: rumPageloadEventsAdaptiveGroups(filter: {siteTag:$site,date_geq:$start,date_leq:$end}, limit:50,orderBy:[count_DESC]) {
-      count dimensions { requestHost requestPath }
-    }
-    origens: rumPageloadEventsAdaptiveGroups(filter: {siteTag:$site,date_geq:$start,date_leq:$end}, limit:30,orderBy:[count_DESC]) {
-      count dimensions { refererHost }
+    trafego: rumPageloadEventsAdaptiveGroups(filter: {siteTag:$site,date_geq:$start,date_leq:$end}, limit:1000) {
+      count sum { visits } dimensions { date requestHost requestPath refererHost }
     }
   } }
 }`;
+type Grupo = {
+  dimensions: {date:string, requestHost:string, requestPath:string, refererHost?:string},
+  count:number, sum:{visits:number}
+};
+
+function paginaPublica(host:string, path:string) {
+  if (host === 'mattosrj.github.io' && path.startsWith('/muitas-ofertas/')) {
+    path = path.slice('/muitas-ofertas'.length);
+  } else if (host !== 'muitasofertas.mattosinfra.com.br') {
+    return null;
+  }
+  if (/^\/(?:index\.html)?$/.test(path)) return '/';
+  if (/^\/cupons(?:\.html|\/)?$/.test(path)) return '/cupons';
+  return null;
+}
+
+function ranking(mapa:Map<string,number>) {
+  return Array.from(mapa, ([nome,visualizacoes])=>({nome,visualizacoes}))
+    .sort((a,b)=>b.visualizacoes-a.visualizacoes).slice(0,10);
+}
+
 Deno.serve(async (req) => {
   const headers = corsHeaders(req.headers.get('Origin'));
   if (req.method === 'OPTIONS') return new Response(null,{status:204,headers});
@@ -51,31 +66,40 @@ Deno.serve(async (req) => {
     if(!Array.isArray(papeis)||papeis[0]?.papel!=='admin')return resposta(403,{erro:'Acesso exclusivo ao administrador.'},headers);
     const body=await req.json().catch(()=>({}));
     const n=body?.dias===30?30:7;
-    const hoje=new Date();
-    const fim=hoje.toISOString().slice(0,10);
-    const inicio=new Date(hoje.getTime()-(n-1)*86400000).toISOString().slice(0,10);
-    const cf=await fetch('https://api.cloudflare.com/client/v4/graphql',{
-      method:'POST',headers:{Authorization:`Bearer ${cfToken}`,'Content-Type':'application/json'},
-      body:JSON.stringify({query:QUERY,variables:{account:cfAccount,site:cfSite,start:inicio,end:fim}})
-    });
-    const json=await cf.json().catch(()=>({}));
-    if(!cf.ok||json.errors?.length)return resposta(502,{erro:'Cloudflare recusou a consulta: '+(json.errors?.[0]?.message||`HTTP ${cf.status}`)},headers);
-    const account=json.data?.viewer?.accounts?.[0];
-    if(!account)return resposta(502,{erro:'Cloudflare não retornou a conta esperada; confira Account ID e Site Tag.'},headers);
-    const dias=Array.isArray(account.dias)?account.dias:[];
-    const serie=dias.map((x:{dimensions?:{date?:string},count?:number,sum?:{visits?:number}})=>({
-      data:x.dimensions?.date||'',visitas:Number(x.sum?.visits||0),visualizacoes:Number(x.count||0)
-    })).filter((x:{data:string})=>/^\d{4}-\d{2}-\d{2}$/.test(x.data));
-    const totalVisitas=serie.reduce((t:number,x:{visitas:number})=>t+x.visitas,0);
-    const totalPaginas=serie.reduce((t:number,x:{visualizacoes:number})=>t+x.visualizacoes,0);
-    const paginas=(account.paginas||[]).filter((x:{dimensions?:{requestPath?:string,requestHost?:string}})=>
-      ((x.dimensions?.requestHost==='mattosrj.github.io' && (x.dimensions?.requestPath||'').startsWith('/muitas-ofertas/')) ||
-       (x.dimensions?.requestHost==='muitasofertas.mattosinfra.com.br' && !(x.dimensions?.requestPath||'').startsWith('/admin/')))
-      .map((x:{dimensions:{requestPath:string},count?:number})=>({nome:x.dimensions.requestPath,visualizacoes:Number(x.count||0)}))
-      .slice(0,10);
-    const origens=(account.origens||[]).map((x:{dimensions?:{refererHost?:string},count?:number})=>({
-      nome:x.dimensions?.refererHost||'Direto / não identificado',visualizacoes:Number(x.count||0)
-    })).slice(0,10);
-    return resposta(200,{totalVisitas,totalPaginas,serie,paginas,origens},headers);
+    const agora=Date.now();
+    const dataUTC=(atras:number)=>new Date(agora-atras*86400000).toISOString().slice(0,10);
+    const serie=Array.from({length:n},(_,i)=>({data:dataUTC(n-1-i),visitas:0,visualizacoes:0}));
+    const porDia=new Map(serie.map(d=>[d.data,d]));
+    const porPagina=new Map<string,number>();
+    const porOrigem=new Map<string,number>();
+    // A janela mais recente é idêntica nos dois períodos. Não somar estimativas de consultas distintas para o mesmo dia.
+    for(let offset=0;offset<n;offset+=7){
+      const start=dataUTC(Math.min(n-1,offset+6)), end=dataUTC(offset);
+      const cf=await fetch('https://api.cloudflare.com/client/v4/graphql',{
+        method:'POST',headers:{Authorization:`Bearer ${cfToken}`,'Content-Type':'application/json'},
+        body:JSON.stringify({query:QUERY,variables:{account:cfAccount,site:cfSite,start,end}})
+      });
+      const json=await cf.json().catch(()=>({}));
+      if(!cf.ok||json.errors?.length)return resposta(502,{erro:'Cloudflare recusou a consulta: '+(json.errors?.[0]?.message||`HTTP ${cf.status}`)},headers);
+      const grupos:Grupo[]=json.data?.viewer?.accounts?.[0]?.trafego;
+      if(!Array.isArray(grupos)||grupos.length>=1000)
+        return resposta(502,{erro:'Resposta incompleta da Cloudflare. Não foi possível calcular o período.'},headers);
+      for(const grupo of grupos){
+        const {date,requestHost,requestPath,refererHost}=grupo.dimensions;
+        const dia=porDia.get(date);
+        const pagina=paginaPublica(requestHost,requestPath||'');
+        if(!pagina||!dia||date<start||date>end)continue;
+        const origem=refererHost||'Direto / não identificado';
+        const views=Number(grupo.count);
+        dia.visualizacoes+=views;
+        dia.visitas+=Number(grupo.sum.visits);
+        porPagina.set(pagina,(porPagina.get(pagina)||0)+views);
+        porOrigem.set(origem,(porOrigem.get(origem)||0)+views);
+      }
+    }
+    const totalVisitas=serie.reduce((t,d)=>t+d.visitas,0);
+    const totalPaginas=serie.reduce((t,d)=>t+d.visualizacoes,0);
+    return resposta(200,{totalVisitas,totalPaginas,serie,paginas:ranking(porPagina),origens:ranking(porOrigem)},headers);
   }catch(e){console.error(e);return resposta(500,{erro:'Erro interno ao consultar estatísticas.'},headers);}
 });
+
