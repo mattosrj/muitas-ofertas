@@ -1,4 +1,3 @@
-import { copiarMensagem } from './mensagem-oferta.mjs';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { prepararLote, urlAfiliado, validarPreco } from './pendentes-diana-validacao.mjs';
 const SUPABASE_URL = "https://gtifivpqkmuofhdnkotn.supabase.co";
@@ -72,13 +71,6 @@ function card(row){
       working=true;buttons();feedback.textContent='Publicando…';
       const {error}=await db.rpc('mo_publicar_achado_diana',{p_id:row.id,p_link:afiliado,p_preco:preco});
       if(error)throw error;
-      const item=el('p',row.nome+' · '+brl.format(preco)+' ');
-      const copy=el('button','📋 Copiar WhatsApp');
-      copy.type='button';
-      copy.addEventListener('click',()=>copiarMensagem({nome:row.nome,loja:'Mercado Livre',preco,link:afiliado},copy));
-      item.append(copy);
-      $('recentes').prepend(item);
-      $('publicadas').hidden=false;
       feedback.textContent='Oferta publicada.';await carregar('Oferta publicada.');
     }catch(err){feedback.textContent=err.message||'Falha ao publicar.';}
     finally{working=false;buttons();}
