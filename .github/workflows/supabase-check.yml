@@ -1,0 +1,25 @@
+name: Supabase - teste de leitura
+on:
+  push:
+    branches: [feature/supabase-check]
+    paths: ['.github/workflows/supabase-check.yml']
+  workflow_dispatch:
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+    steps:
+      - name: Consultar historico de migracoes (somente leitura)
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$SUPABASE_ACCESS_TOKEN" || { echo 'Token ausente'; exit 1; }
+          [[ "$SUPABASE_PROJECT_REF" =~ ^[a-z0-9]{20}$ ]] || { echo 'Identificador invalido'; exit 1; }
+          code=$(curl --silent --show-error --max-time 30 --output /dev/null --write-out '%{http_code}' --header "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_REF/database/migrations")
+          echo "HTTP $code"
+          [[ "$code" == 200 ]] || exit 1
+          echo 'Consulta de migracoes autorizada. Nenhuma alteracao realizada.'
