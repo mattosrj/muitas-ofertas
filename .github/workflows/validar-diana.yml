@@ -1,0 +1,34 @@
+name: Validar painéis isolados
+on:
+  push:
+    branches: [test/validar-diana-37-38]
+permissions:
+  contents: read
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 0db6a1484338d27ce419bba36354cf22c2225766
+          path: coleta
+          persist-credentials: false
+      - name: Verificar módulos
+        run: |
+          for f in admin/{admin,pendentes-diana}.js coleta/admin/coleta-diana.js admin/*.mjs; do node --input-type=module --check < "$f"; done
+          which google-chrome
+          psql --version
+      - name: PostgreSQL descartável
+        if: hashFiles('qa/diana.sql') != ''
+        run: |
+          sudo systemctl start postgresql
+          sudo -u postgres psql -X -v ON_ERROR_STOP=1 < qa/diana.sql
+      - name: Navegador com dados de teste
+        if: hashFiles('qa/diana.cjs') != ''
+        run: |
+          npm install --prefix qa --ignore-scripts --no-audit --no-fund playwright-core@1.55.1
+          node qa/diana.cjs
