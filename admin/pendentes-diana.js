@@ -52,7 +52,14 @@ async function carregar(notice=''){
   const {data,error}=await db.from(table).select('id,nome,url_origem,preco_encontrado,coletado_em').eq('estado','pendente').order('coletado_em',{ascending:false}).limit(200);
   if(error){msg((notice?notice+' ':'')+'Não foi possível carregar a fila. Confira a migração e sua sessão.');return;}
   $('lista').replaceChildren(...(data.length?data.map(card):[el('p','Nenhum achado pendente.')]));
-  msg((notice?notice+' ':'')+data.length+' de 20 pendentes da Diana.');
+  // Inclui também os achados de hoje que já foram publicados ou descartados.
+  const hoje=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo'}).format(new Date());
+  const inicio=hoje+'T00:00:00-03:00';
+  const {count,error:falha}=await db.from(table).select('id',{count:'exact',head:true}).gte('adicionado_em',inicio);
+  const resumo=(notice?notice+' ':'')+data.length+' de 20 pendentes da Diana. ';
+  if(falha||count===null){msg(resumo+'Cota diária indisponível. Atualize a página.');return;}
+  const vagas=Math.max(0,Math.min(15-count,20-data.length));
+  msg(resumo+count+' de 15 adicionados hoje (Brasília). Vagas disponíveis agora: '+vagas+'.');
 }
 $('import-form').addEventListener('submit',async e=>{
   e.preventDefault();
