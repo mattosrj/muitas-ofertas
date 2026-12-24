@@ -1,7 +1,7 @@
 BEGIN;
 ALTER TABLE public.mo_achados_diana ADD COLUMN produto_id text UNIQUE,
   ADD COLUMN copiado_em timestamptz;
-GRANT UPDATE (copiado_em) ON public.mo_achados_diana TO authenticated;
+GRANT UPDATE (produto_id, copiado_em) ON public.mo_achados_diana TO authenticated;
 -- Sem vínculo confiável nos registros anteriores. Manter NULL.
 CREATE OR REPLACE FUNCTION public.mo_publicar_achado_diana(p_id bigint,p_link text,p_preco numeric)
 RETURNS void LANGUAGE plpgsql SECURITY INVOKER SET search_path = '' AS $$
