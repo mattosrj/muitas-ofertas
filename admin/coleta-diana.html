@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Coleta da Diana | Muitas Ofertas</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>main{max-width:42rem;margin:auto;padding:1rem}label,input,textarea{display:block;width:100%;box-sizing:border-box;margin:.6rem 0}button,input,textarea{font:inherit;padding:.6rem}[hidden]{display:none!important}</style>
+</head><body><main>
+<h1>Coleta da Diana</h1>
+<p>Inclusão de achados para revisão privada.</p>
+<p id="status" role="status">Verificando a conta de coleta…</p>
+<form id="login" method="post" hidden>
+<label>E-mail da conta de coleta<input type="email" id="email" required autocomplete="username"></label>
+<label>Senha<input type="password" id="senha" required autocomplete="current-password"></label>
+<button>Entrar</button></form>
+<form id="fila" hidden><label>Lote JSON<textarea id="lote" required rows="8" spellcheck="false"></textarea></label>
+<button id="adicionar">Adicionar à fila</button></form>
+<button id="sair" hidden>Sair da coleta</button>
+</main><script type="module" src="./coleta-diana.js"></script></body></html>
