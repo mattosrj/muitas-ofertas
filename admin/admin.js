@@ -583,8 +583,26 @@ function criarCard(produto) {
   botaoWhatsApp.textContent = "📋 Copiar WhatsApp";
   botaoWhatsApp.className = "secundario";
 
-  botaoWhatsApp.addEventListener("click", () => {
-    copiarMensagem(produto, botaoWhatsApp);
+  if(produto.copiaDianaPendente && produto.publicado){
+    botaoWhatsApp.classList.add('copia-diana');
+    botaoWhatsApp.title='Achado da Diana aguardando cópia';
+    botaoWhatsApp.setAttribute('aria-label','Copiar WhatsApp — Achado da Diana aguardando cópia');
+  }
+  botaoWhatsApp.addEventListener("click", async () => {
+    const ok=await copiarMensagem(produto, botaoWhatsApp);
+    if(!ok || !produto.copiaDianaPendente || !produto.publicado)return;
+    produto.copiaDianaPendente=false;
+    botaoWhatsApp.classList.remove('copia-diana','copia-confirmada');
+    botaoWhatsApp.removeAttribute('aria-label');
+    botaoWhatsApp.removeAttribute('title');
+    try{
+      const {error,data}=await supabase.from('mo_achados_diana')
+        .update({copiado_em:new Date().toISOString()})
+        .eq('produto_id',String(produto.id)).eq('estado','publicado').select('id').single();
+      if(error||!data)throw new Error();
+    }catch{
+      $('status-lista').textContent='Texto copiado. Não foi possível salvar a marcação. O verde pode voltar ao atualizar.';
+    }
   });
 
   // Publicar ou tirar do ar: mantém o cadastro, sem apagar a oferta.
@@ -678,7 +696,6 @@ function criarCard(produto) {
     const selo=document.createElement('strong');
     selo.className='selo-diana';
     selo.textContent='Achado da Diana';
-    card.classList.add('origem-diana');
     card.append(selo);
   }
   card.append(nome, preco);
@@ -729,16 +746,19 @@ async function carregarOfertas() {
 
   const todas=data||[];
   // A relação fica na fila privada. Nunca inferir a origem pelo nome.
-  const ids=new Set();
+  const ids=new Map();
   let origemIndisponivel=false;
   for(let i=0;i<todas.length;i+=50){
     const {data:refs,error:falha}=await supabase.from('mo_achados_diana')
-      .select('produto_id').eq('estado','publicado')
+      .select('produto_id,copiado_em').eq('estado','publicado')
       .in('produto_id',todas.slice(i,i+50).map(p=>String(p.id)));
     if(falha){origemIndisponivel=true;break;}
-    for(const ref of refs)ids.add(String(ref.produto_id));
+    for(const ref of refs)ids.set(String(ref.produto_id),ref.copiado_em);
   }
-  for(const p of todas)p.achadoDiana=ids.has(String(p.id));
+  for(const p of todas){
+    p.achadoDiana=ids.has(String(p.id));
+    p.copiaDianaPendente=p.achadoDiana && ids.get(String(p.id))===null;
+  }
   const foraDoAr=todas.filter(p=>Boolean(p.encerrado_em));
   ofertas=todas.filter(p=>!p.encerrado_em);
   $('contador-fora-do-ar').textContent=`(${foraDoAr.length})`;
@@ -750,7 +770,7 @@ async function carregarOfertas() {
 
   
 filtrarOfertas();
-  if(origemIndisponivel)status.textContent+=' • Origem de algumas ofertas indisponível.';
+  if(origemIndisponivel)status.textContent+=' • Marcação de cópia parcialmente indisponível.';
 }
 
 $("btn-atualizar").addEventListener(
