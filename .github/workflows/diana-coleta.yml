@@ -22,10 +22,10 @@ jobs:
           node --check scripts/diana-verificar.mjs
           node --check scripts/diana-instalar-controle.mjs
           node --test tests/diana/*.test.mjs
-          docker run --rm -v "$PWD/supabase/functions/diana-coleta:/app:ro" denoland/deno:2.2.12 check /app/index.ts
-          docker run -d --rm --name teste -p 127.0.0.1:8099:8000 -v "$PWD/supabase/functions/diana-coleta:/app:ro" denoland/deno:2.2.12 run --allow-net --allow-env /app/index.ts
+          docker run --rm -v "$PWD/supabase/functions/diana-coleta:/app:ro" denoland/deno:2.2.12 deno check /app/index.ts
+          docker run -d --rm --name teste -p 127.0.0.1:8099:8000 -v "$PWD/supabase/functions/diana-coleta:/app:ro" denoland/deno:2.2.12 deno run --allow-net --allow-env /app/index.ts
           trap 'docker rm -f teste' EXIT
-          curl --retry 15 --retry-connrefused --retry-delay 1 -so /dev/null http://127.0.0.1:8099/diana-coleta
+          curl --retry 15 --retry-all-errors --retry-delay 1 -so /dev/null http://127.0.0.1:8099/diana-coleta
           test "$(curl -so /dev/null -w '%{http_code}' -H 'Authorization: Bearer invalido' http://127.0.0.1:8099/diana-coleta)" = 401
           test "$(curl -so /dev/null -w '%{http_code}' -X POST http://127.0.0.1:8099/diana-coleta)" = 405
   instalar:
