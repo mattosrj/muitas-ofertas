@@ -1,0 +1,53 @@
+name: Diana - testes e implantação inicial
+on:
+  push:
+    branches: [feature/diana-api, main]
+    paths:
+      - '.github/workflows/diana-testes.yml'
+      - 'tests/diana/**'
+      - 'scripts/diana-*.mjs'
+      - 'supabase/functions/diana-ingest/**'
+      - 'supabase/diana-api.sql'
+permissions:
+  contents: read
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: diana_teste
+          POSTGRES_PASSWORD: teste_local
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 3s --health-timeout 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: node --test tests/diana/*.test.mjs
+      - run: |
+          bash tests/diana/check.sh
+          node tests/diana/integracao.mjs
+        env:
+          PGHOST: localhost
+          PGUSER: postgres
+          PGPASSWORD: teste_local
+          PGDATABASE: diana_teste
+  implantar:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    needs: testes
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    concurrency: supabase-fila-diana
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Implantar somente a API e validar acesso por leitura
+        env:
+          TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          PROJECT: ${{ vars.SUPABASE_PROJECT_REF }}
+          DIANA_TOKEN: ${{ secrets.DIANA_INGEST_TOKEN }}
+        run: node scripts/diana-deploy.mjs aplicar
