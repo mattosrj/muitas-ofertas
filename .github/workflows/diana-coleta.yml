@@ -1,0 +1,56 @@
+name: Diana - verificar conexão privada
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/diana-oidc, main]
+    paths:
+      - '.github/workflows/diana-coleta.yml'
+      - 'supabase/functions/diana-coleta/**'
+      - 'scripts/diana-verificar.mjs'
+      - 'scripts/diana-instalar-controle.mjs'
+permissions:
+  contents: read
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          node --check scripts/diana-verificar.mjs
+          node --check scripts/diana-instalar-controle.mjs
+          node --test tests/diana/*.test.mjs
+          docker run --rm -v "$PWD/supabase/functions/diana-coleta:/app:ro" denoland/deno:2.2.12 check /app/index.ts
+          docker run -d --rm --name teste -p 127.0.0.1:8099:8000 -v "$PWD/supabase/functions/diana-coleta:/app:ro" denoland/deno:2.2.12 run --allow-net --allow-env /app/index.ts
+          trap 'docker rm -f teste' EXIT
+          curl --retry 15 --retry-connrefused --retry-delay 1 -so /dev/null http://127.0.0.1:8099/diana-coleta
+          test "$(curl -so /dev/null -w '%{http_code}' -H 'Authorization: Bearer invalido' http://127.0.0.1:8099/diana-coleta)" = 401
+          test "$(curl -so /dev/null -w '%{http_code}' -X POST http://127.0.0.1:8099/diana-coleta)" = 405
+  instalar:
+    needs: validar
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: node scripts/diana-instalar-controle.mjs
+        env:
+          PROJECT: ${{ vars.SUPABASE_PROJECT_REF }}
+          TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+  verificar:
+    needs: [validar, instalar]
+    if: always() && github.ref == 'refs/heads/main' && needs.validar.result == 'success' && (needs.instalar.result == 'success' || github.event_name == 'workflow_dispatch')
+    permissions:
+      id-token: write
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: node scripts/diana-verificar.mjs
