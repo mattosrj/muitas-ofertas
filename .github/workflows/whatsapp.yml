@@ -1,10 +1,11 @@
 name: WhatsApp - controle privado
 on:
   push:
-    branches: [feature/whatsapp-envio, main]
+    branches: [feature/whatsapp-envio, feature/whatsapp-painel, main]
     paths:
       - ".github/workflows/whatsapp.yml"
       - "tests/whatsapp/**"
+      - "admin/whatsapp.mjs"
       - "scripts/whatsapp.mjs"
       - "supabase/whatsapp.sql"
 permissions:
@@ -27,7 +28,8 @@ jobs:
           persist-credentials: false
       - run: |
           node --check scripts/whatsapp.mjs
-          node --test tests/diana/*.test.mjs
+          node --check admin/admin.js
+          node --test tests/diana/*.test.mjs tests/whatsapp/*.test.mjs
           psql -X -v ON_ERROR_STOP=1 -f tests/whatsapp/check.sql
         env:
           PGHOST: localhost

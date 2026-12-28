@@ -1,3 +1,5 @@
+import { pendente, carregarEnvios, alternarEnvio } from './whatsapp.mjs';
+let apenasWhats=false, falhaWhats=false;
 import { gerarMensagem, copiarMensagem } from './mensagem-oferta.mjs';
 
 import { createClient } from
@@ -143,7 +145,7 @@ function atualizarPendencias() {
   $('texto-pendencias').textContent = total === 1 ? 'Você tem 1 oferta aguardando publicação.' : `Você tem ${total} ofertas aguardando publicação.`;
   $('btn-pendentes').textContent = somentePendentes ? 'Ver todas' : 'Ver pendentes do Mattos';
 }
-$('btn-pendentes').addEventListener('click',()=>{ somentePendentes=!somentePendentes; atualizarPendencias(); filtrarOfertas(); $('status-lista').scrollIntoView({block:'center',behavior:'smooth'}); });
+$('btn-pendentes').addEventListener('click',()=>{ apenasWhats=false; somentePendentes=!somentePendentes; atualizarPendencias(); filtrarOfertas(); $('status-lista').scrollIntoView({block:'center',behavior:'smooth'}); });
 function cancelarBuscaImagem() { ++buscaImagemSeq; clearTimeout(timerImagem); controleImagem?.abort(); }
 function mostrarPrevia(url, seq=buscaImagemSeq) {
   const foto=$('imagem-previa'), status=$('imagem-status');
@@ -583,25 +585,21 @@ function criarCard(produto) {
   botaoWhatsApp.textContent = "📋 Copiar WhatsApp";
   botaoWhatsApp.className = "secundario";
 
-  if(produto.copiaDianaPendente && produto.publicado){
+  if(pendente(produto)){
     botaoWhatsApp.classList.add('copia-diana');
-    botaoWhatsApp.title='Achado da Diana aguardando cópia';
-    botaoWhatsApp.setAttribute('aria-label','Copiar WhatsApp — Achado da Diana aguardando cópia');
+    botaoWhatsApp.title='Aguardando compartilhamento no grupo';
   }
   botaoWhatsApp.addEventListener("click", async () => {
     const ok=await copiarMensagem(produto, botaoWhatsApp);
     if(!ok || !produto.copiaDianaPendente || !produto.publicado)return;
     produto.copiaDianaPendente=false;
-    botaoWhatsApp.classList.remove('copia-diana','copia-confirmada');
-    botaoWhatsApp.removeAttribute('aria-label');
-    botaoWhatsApp.removeAttribute('title');
     try{
       const {error,data}=await supabase.from('mo_achados_diana')
         .update({copiado_em:new Date().toISOString()})
         .eq('produto_id',String(produto.id)).eq('estado','publicado').select('id').single();
       if(error||!data)throw new Error();
     }catch{
-      $('status-lista').textContent='Texto copiado. Não foi possível salvar a marcação. O verde pode voltar ao atualizar.';
+      $('status-lista').textContent='Texto copiado. Não foi possível salvar o horário da cópia.';
     }
   });
 
@@ -692,6 +690,23 @@ function criarCard(produto) {
   });
   acoes.append(botaoEditar, botaoWhatsApp, botaoPublicar, enviarAoGrupo, botaoApagar);
 
+  if(produto.publicado && typeof produto.compartilhado==='boolean'){
+    const marcar=document.createElement('button');
+    marcar.type='button';
+    marcar.className='secundario';
+    marcar.textContent=produto.compartilhado?'✓ Compartilhada · Desfazer':'Já compartilhei';
+    marcar.addEventListener('click',async()=>{
+      marcar.disabled=true;
+      try{
+        await alternarEnvio(supabase,produto);
+        filtrarOfertas();
+      }catch{
+        $('status-lista').textContent='Marcação não confirmada. Atualize a lista antes de tentar novamente.';
+        marcar.disabled=false;
+      }
+    });
+    acoes.insertBefore(marcar,botaoApagar);
+  }
   if(produto.achadoDiana){
     const selo=document.createElement('strong');
     selo.className='selo-diana';
@@ -759,6 +774,13 @@ async function carregarOfertas() {
     p.achadoDiana=ids.has(String(p.id));
     p.copiaDianaPendente=p.achadoDiana && ids.get(String(p.id))===null;
   }
+  try{
+    await carregarEnvios(supabase,todas);
+    falhaWhats=false;
+  }catch{
+    falhaWhats=true;
+    apenasWhats=false;
+  }
   const foraDoAr=todas.filter(p=>Boolean(p.encerrado_em));
   ofertas=todas.filter(p=>!p.encerrado_em);
   $('contador-fora-do-ar').textContent=`(${foraDoAr.length})`;
@@ -787,7 +809,7 @@ $("btn-sair").addEventListener("click", async () => {
     return;
   }
 
-  ofertas = []; somentePendentes=false; atualizarPendencias();
+  ofertas = []; apenasWhats=false; somentePendentes=false; atualizarPendencias();
   $("lista-produtos").replaceChildren();
   $("status-lista").textContent = "";
 
@@ -858,7 +880,19 @@ function ordenarOfertasPorData(a,b){
   const dataB=Date.parse(b[campo]||b.publicado_em||b.criado_em||0)||0;
   return modo==='antigas' ? dataA-dataB : dataB-dataA;
 }
+$('filtro-whats').addEventListener('click',()=>{
+  somentePendentes=false;
+  apenasWhats=!apenasWhats;
+  atualizarPendencias();
+  filtrarOfertas();
+});
 function filtrarOfertas() {
+  const filtro=$('filtro-whats');
+  filtro.disabled=falhaWhats;
+  filtro.setAttribute('aria-pressed',String(apenasWhats));
+  filtro.textContent=falhaWhats?'WhatsApp indisponível':apenasWhats?'Ver todas as ofertas':
+    'Falta compartilhar ('+ofertas.filter(pendente).length+')';
+
   const termo = $("pesquisar-produto")
     .value.trim().toLocaleLowerCase("pt-BR");
 
@@ -872,7 +906,7 @@ function filtrarOfertas() {
       .join(" ")
       .toLocaleLowerCase("pt-BR");
 
-    return (!somentePendentes || !produto.publicado) && conteudo.includes(termo);
+    return (!apenasWhats || pendente(produto)) && (!somentePendentes || !produto.publicado) && conteudo.includes(termo);
   }).sort(ordenarOfertasPorData);
 
   const lista = $("lista-produtos");
@@ -883,7 +917,7 @@ function filtrarOfertas() {
   });
 
   $("status-lista").textContent =
-    `${encontrados.length} oferta(s) encontrada(s)`;
+    `${encontrados.length} oferta(s) encontrada(s)` + (falhaWhats?" · Não foi possível consultar os envios. Atualize a lista.":"");
 }
 
 $("pesquisar-produto").addEventListener(
