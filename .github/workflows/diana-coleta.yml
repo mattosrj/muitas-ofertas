@@ -9,6 +9,7 @@ on:
     paths:
       - '.github/workflows/diana-coleta.yml'
       - 'supabase/functions/diana-coleta/**'
+      - 'tests/diana/agenda.test.mjs'
       - 'scripts/diana-verificar.mjs'
       - 'scripts/diana-instalar-controle.mjs'
 permissions:
@@ -32,10 +33,6 @@ jobs:
           curl --retry 15 --retry-all-errors --retry-delay 1 -so /dev/null http://127.0.0.1:8099/diana-coleta
           test "$(curl -so /dev/null -w '%{http_code}' -H 'Authorization: Bearer invalido' http://127.0.0.1:8099/diana-coleta)" = 401
           test "$(curl -so /dev/null -w '%{http_code}' -X POST http://127.0.0.1:8099/diana-coleta)" = 405
-      - name: Diagnóstico público da API oficial sem credenciais
-        if: github.ref == 'refs/heads/feature/diana-agenda'
-        run: |
-          curl -sS --max-time 15 --output /dev/null --write-out 'Ranking oficial HTTP %{http_code}\n' https://api.mercadolibre.com/highlights/MLB/category/MLB432825
   instalar:
     needs: validar
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
