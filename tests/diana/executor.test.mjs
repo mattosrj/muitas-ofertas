@@ -23,3 +23,14 @@ test('reduz lote e confirma escrita',async()=>{
 test('cota ilegível',()=>assert.rejects(executar(assert.fail,token,mock({})),/Sem confirmação/));
 test('falha da fonte',()=>assert.rejects(executar(()=>[],token,mock(cota(0))),/Fonte/));
 test('sem confirmação de gravação',()=>assert.rejects(executar(()=>[item],token,mock(cota(0),cota(0),{})),/Sem confirmação/));
+test('no máximo três por execução mesmo se a fonte devolver mais',async()=>{
+  const itens=Array.from({length:6},(_,n)=>({...item,nome:'Amostra '+n,url_origem:item.url_origem+n}));
+  const r=await executar(limite=>{
+    assert.equal(limite,3);
+    return itens;
+  },token,mock(cota(0),cota(0),lote=>{
+    assert.deepEqual(lote,itens.slice(0,3));
+    return {...cota(3),inseridos:3,duplicados:0,sem_vaga:0};
+  }));
+  assert.equal(r.inseridos,3);
+});
