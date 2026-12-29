@@ -1,0 +1,28 @@
+name: Mercado Livre - teste de leitura
+on:
+  push:
+    branches: [feature/ml-teste, main]
+    paths: ['admin/ml-teste/**','supabase/functions/ml-teste/**','scripts/ml-instalar.mjs','tests/mercado/**','.github/workflows/ml-teste.yml']
+permissions:
+  contents: read
+jobs:
+  teste:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          node --check admin/ml-teste/teste.mjs
+          node --check scripts/ml-instalar.mjs
+          node --test tests/mercado/*.test.mjs
+          docker run --rm -v "$PWD/supabase/functions/ml-teste:/app:ro" denoland/deno:2.2.12 deno check /app/index.ts
+      - if: github.ref == 'refs/heads/main'
+        run: node scripts/ml-instalar.mjs
+        env:
+          PROJECT: ${{ vars.SUPABASE_PROJECT_REF }}
+          TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      - if: github.ref == 'refs/heads/main'
+        run: |
+          curl --retry 3 --max-time 15 -sS -o /dev/null -w '%{http_code}' -X POST -H 'Origin: https://muitasofertas.mattosinfra.com.br' https://gtifivpqkmuofhdnkotn.supabase.co/functions/v1/ml-teste | grep -x 403
