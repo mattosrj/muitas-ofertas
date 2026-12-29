@@ -2,7 +2,7 @@ export function permitido(p){
   return p.repository_id==='1458431118' && p.repository_owner_id==='56598989' &&
     p.repository==='mattosrj/muitas-ofertas' && p.ref==='refs/heads/main' &&
     p.workflow_ref==='mattosrj/muitas-ofertas/.github/workflows/diana-coleta.yml@refs/heads/main' &&
-    p.runner_environment==='github-hosted' && ['push','workflow_dispatch'].includes(p.event_name);
+    p.runner_environment==='github-hosted' && ['push','workflow_dispatch','schedule'].includes(p.event_name);
 }
 
 // Nenhum dado da requisição externa define destino, cabeçalho ou corpo.

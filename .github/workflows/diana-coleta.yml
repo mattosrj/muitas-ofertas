@@ -1,8 +1,11 @@
 name: Diana - verificar conexão privada
 on:
   workflow_dispatch:
+  schedule:
+    # Brasília UTC-3. Só autenticação e consulta de capacidade.
+    - cron: '0 10,13,16,19,22 * * *'
   push:
-    branches: [feature/diana-oidc, main]
+    branches: [feature/diana-agenda, main]
     paths:
       - '.github/workflows/diana-coleta.yml'
       - 'supabase/functions/diana-coleta/**'
@@ -12,6 +15,7 @@ permissions:
   contents: read
 jobs:
   validar:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -28,6 +32,10 @@ jobs:
           curl --retry 15 --retry-all-errors --retry-delay 1 -so /dev/null http://127.0.0.1:8099/diana-coleta
           test "$(curl -so /dev/null -w '%{http_code}' -H 'Authorization: Bearer invalido' http://127.0.0.1:8099/diana-coleta)" = 401
           test "$(curl -so /dev/null -w '%{http_code}' -X POST http://127.0.0.1:8099/diana-coleta)" = 405
+      - name: Diagnóstico público da API oficial sem credenciais
+        if: github.ref == 'refs/heads/feature/diana-agenda'
+        run: |
+          curl -sS --max-time 15 --output /dev/null --write-out 'Ranking oficial HTTP %{http_code}\n' https://api.mercadolibre.com/highlights/MLB/category/MLB432825
   instalar:
     needs: validar
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
@@ -43,7 +51,7 @@ jobs:
           TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
   verificar:
     needs: [validar, instalar]
-    if: always() && github.ref == 'refs/heads/main' && needs.validar.result == 'success' && (needs.instalar.result == 'success' || github.event_name == 'workflow_dispatch')
+    if: always() && github.ref == 'refs/heads/main' && !cancelled() && (github.event_name == 'schedule' || (needs.validar.result == 'success' && (needs.instalar.result == 'success' || github.event_name == 'workflow_dispatch')))
     permissions:
       id-token: write
       contents: read
