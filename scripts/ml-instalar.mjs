@@ -1,0 +1,15 @@
+import {readFileSync} from 'node:fs';
+const {PROJECT,TOKEN,GITHUB_REF,GITHUB_EVENT_NAME}=process.env;
+if(PROJECT!=='gtifivpqkmuofhdnkotn'||!TOKEN||GITHUB_REF!=='refs/heads/main'||GITHUB_EVENT_NAME!=='push')throw Error('Contexto inválido');
+const url='https://api.supabase.com/v1/projects/'+PROJECT+'/functions';
+const opts={headers:{Authorization:'Bearer '+TOKEN},redirect:'error',signal:AbortSignal.timeout(120000)};
+const lista=await fetch(url,opts);
+if(!lista.ok)throw Error('Falha ao listar funções');
+const rows=await lista.json();
+if(!rows.some(x=>x.slug==='diana-coleta'&&x.status==='ACTIVE'))throw Error('Projeto não confirmado');
+if(rows.some(x=>x.slug==='ml-teste'))throw Error('Função já existente, preservada');
+const f=new FormData();
+f.set('metadata',JSON.stringify({name:'ml-teste',entrypoint_path:'index.ts',verify_jwt:false}));
+for(const name of ['index.ts','api.mjs'])f.append('file',new Blob([readFileSync('supabase/functions/ml-teste/'+name)],{type:name.endsWith('ts')?'application/typescript':'application/javascript'}),name);
+const res=await fetch(url+'/deploy?slug=ml-teste',{...opts,method:'POST',body:f});
+if(!res.ok||(await res.json()).slug!=='ml-teste')throw Error('Falha na instalação');
