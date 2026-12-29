@@ -24,9 +24,10 @@ export async function executar(fonte,token,request=fetch) {
   }
   const inicial=await chamar();
   if(!inicial.vagas_disponiveis) return inicial;
-  const itens=await fonte(inicial.vagas_disponiveis);
+  const limite=Math.min(3,inicial.vagas_disponiveis);
+  const itens=await fonte(limite);
   if(!Array.isArray(itens)||!itens.length||!itens.every(valido)) throw Error('Fonte sem lote válido');
   const atual=await chamar();
   if(!atual.vagas_disponiveis) return atual;
-  return chamar(itens.slice(0,Math.min(inicial.vagas_disponiveis,atual.vagas_disponiveis)));
+  return chamar(itens.slice(0,Math.min(limite,atual.vagas_disponiveis)));
 }

@@ -7,7 +7,7 @@ const form=new FormData();
 form.set('metadata',JSON.stringify({name:slug,entrypoint_path:'index.ts',verify_jwt:false}));
 for(const [path,hash] of Object.entries({
   'index.ts':'fdf702c39587038a8a5c8cf846bcf8a25c899a3b261fdc60871515180e8f4377',
-  'controle.mjs':'d27177b5980002a347669357c8d751c9e08cefac759a04fecfefaca7a8305d18'
+  'controle.mjs':'5efc12905674fe7c4e20271f6029e9e4fa86bf5c53ebbb55da0d4ff14da0537b'
 })){
   const data=readFileSync('supabase/functions/'+slug+'/'+path);
   if(createHash('sha256').update(data).digest('hex')!==hash) throw Error('Arquivo divergente');
@@ -19,7 +19,7 @@ const current=await fetch(base,opts);
 if(!current.ok) throw Error('Lista HTTP '+current.status);
 const rows=await current.json();
 if(!rows.some(x=>x.slug==='diana-ingest'&&x.status==='ACTIVE')) throw Error('API de destino indisponível');
-if(rows.some(x=>x.slug===slug)) {console.log('Instalação existente preservada');process.exit(0);}
+if(!rows.some(x=>x.slug===slug&&x.status==='ACTIVE'&&x.verify_jwt===false)) throw Error('Controle existente não confirmado');
 const res=await fetch(base+'/deploy?slug='+slug,{...opts,method:'POST',body:form});
 if(!res.ok) throw Error('Deploy HTTP '+res.status);
 const result=await res.json();

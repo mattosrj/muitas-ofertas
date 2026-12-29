@@ -1,17 +1,22 @@
 name: Diana - verificar conexão privada
 on:
   workflow_dispatch:
+  schedule:
+    # Brasília UTC-3. Só autenticação e consulta de capacidade.
+    - cron: '0 10,13,16,19,22 * * *'
   push:
-    branches: [feature/diana-oidc, main]
+    branches: [feature/diana-agenda, main]
     paths:
       - '.github/workflows/diana-coleta.yml'
       - 'supabase/functions/diana-coleta/**'
+      - 'tests/diana/agenda.test.mjs'
       - 'scripts/diana-verificar.mjs'
       - 'scripts/diana-instalar-controle.mjs'
 permissions:
   contents: read
 jobs:
   validar:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -43,7 +48,7 @@ jobs:
           TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
   verificar:
     needs: [validar, instalar]
-    if: always() && github.ref == 'refs/heads/main' && needs.validar.result == 'success' && (needs.instalar.result == 'success' || github.event_name == 'workflow_dispatch')
+    if: always() && github.ref == 'refs/heads/main' && !cancelled() && (github.event_name == 'schedule' || (needs.validar.result == 'success' && (needs.instalar.result == 'success' || github.event_name == 'workflow_dispatch')))
     permissions:
       id-token: write
       contents: read
