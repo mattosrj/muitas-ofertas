@@ -282,7 +282,7 @@ async function iniciar(){
     const {data:perfil,error:bad}=await db.from('perfis').select('papel').eq('id',data.user.id).single();
     if(bad||perfil?.papel!=='admin'){msg('Acesso administrativo necessário.');return;}
     owner=data.user.id;
-    $('painel').hidden=false;await carregar();
+    $('painel').hidden=false;await carregar();restaurarGrupo();
   }catch{msg('Não foi possível verificar o acesso administrativo.');}
 }
 iniciar();
@@ -291,20 +291,95 @@ const painelGerador=$('janela-gerador');
 const destinoGerador='https://www.mercadolivre.com.br/afiliados/linkbuilder';
 const enderecoGerador=$('endereco-gerador');
 enderecoGerador.value=destinoGerador;
+const quadro=$('quadro-gerador'),area=$('ml-area');
+let frame, escala=1, modo='inicio';
+
+function ajustarQuadro(){
+  if(!frame || !painelGerador.open || !quadro.clientWidth)return;
+  // A página de terceiros precisa de uma largura estável antes da primeira navegação.
+  const largura=Math.max(1280,quadro.clientWidth);
+  const minimo=quadro.clientWidth/largura;
+  if(modo==='tudo')escala=minimo;
+  else if(modo==='inicio'||modo==='resultado')escala=Math.min(1,quadro.clientWidth/(largura/2));
+  else escala=Math.max(minimo,escala);
+  const altura=Math.max(860,Math.ceil(quadro.clientHeight/escala));
+  area.style.width=Math.round(largura*escala)+'px';
+  area.style.height=Math.round(altura*escala)+'px';
+  frame.style.width=largura+'px';
+  frame.style.height=altura+'px';
+  frame.style.transform='scale('+escala+')';
+  $('ml-zoom').disabled=escala>=1.49;
+  if(modo!=='livre')quadro.scrollLeft=modo==='resultado'?quadro.scrollWidth:0;
+}
+new ResizeObserver(ajustarQuadro).observe(quadro);
+function visualizar(tipo){
+  modo=tipo;
+  ajustarQuadro();
+  quadro.scrollTop=0;
+}
+$('ml-esquerda').onclick=()=>visualizar('inicio');
+$('ml-direita').onclick=()=>visualizar('resultado');
+$('ml-ajuste').onclick=()=>visualizar('tudo');
+$('ml-zoom').onclick=()=>{
+  const x=(quadro.scrollLeft+quadro.clientWidth/2)/escala;
+  const y=(quadro.scrollTop+quadro.clientHeight/2)/escala;
+  modo='livre';
+  escala=Math.min(1.5,escala*1.3);
+  ajustarQuadro();
+  quadro.scrollLeft=x*escala-quadro.clientWidth/2;
+  quadro.scrollTop=y*escala-quadro.clientHeight/2;
+};
 $('abrir-gerador').onclick=()=>{
-  const frame=document.createElement('iframe');
+  painelGerador.returnValue='';
+  painelGerador.showModal();
+  painelGerador.scrollTop=0;
+  frame=document.createElement('iframe');
   frame.title='Gerador de links do Mercado Livre';
   frame.referrerPolicy='no-referrer';
   frame.allow='clipboard-write';
-  frame.setAttribute('sandbox','allow-forms allow-scripts allow-same-origin');
+  frame.setAttribute('sandbox','allow-forms allow-scripts allow-same-origin allow-storage-access-by-user-activation');
+  area.replaceChildren(frame);
+  visualizar('inicio');
   frame.src=destinoGerador;
-  $('quadro-gerador').replaceChildren(frame);
-  painelGerador.showModal();
 };
+$('fechar-gerador').onclick=()=>painelGerador.close('fechar');
+$('ml-colar').onclick=()=>painelGerador.close('colar');
+function voltarAoLote(){
+  $('retorno-links').scrollIntoView({block:'center'});
+  $('retorno-links').focus({preventScroll:true});
+}
 painelGerador.addEventListener('close',()=>{
-  $('quadro-gerador').replaceChildren();
-  if(painelGerador.returnValue==='colar')$('retorno-links').focus();
+  area.replaceChildren();frame=null;
+  if(painelGerador.returnValue==='colar')voltarAoLote();
 });
+
+const chaveVolta=()=> 'mo:gerador:volta:'+owner;
+$('ml-direto').onclick=()=>{
+  try{
+    sessionStorage.setItem(chaveVolta(),JSON.stringify({
+      grupo:$('grupo-links').value,links:$('retorno-links').value,quando:Date.now()
+    }));
+  }catch{}
+  painelGerador.close('externo');
+  location.assign(destinoGerador);
+};
+function restaurarGrupo(){
+  if(!owner||$('gerador').hidden)return;
+  let info;
+  try{
+    info=JSON.parse(sessionStorage.getItem(chaveVolta()));
+    sessionStorage.removeItem(chaveVolta());
+  }catch{return;}
+  if(!info||Date.now()-info.quando>3600000)return;
+  const grupo=$('grupo-links');
+  if([...grupo.options].some(o=>o.value===info.grupo)){
+    grupo.value=info.grupo;
+    grupo.dispatchEvent(new Event('change'));
+  }
+  if(!$('retorno-links').value)$('retorno-links').value=info.links||'';
+  requestAnimationFrame(voltarAoLote);
+}
+window.addEventListener('pageshow',e=>{if(e.persisted)restaurarGrupo();});
 $('copiar-gerador').onclick=async()=>{
   try{
     await navigator.clipboard.writeText(destinoGerador);

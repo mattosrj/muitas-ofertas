@@ -31,7 +31,7 @@
     #lista article{overflow-wrap:anywhere}
     #lista img+strong{display:block;margin-top:.6rem}
   </style>
-<link rel="stylesheet" href="./compartilhar-publicada.css">
+<link rel="stylesheet" href="./compartilhar-publicada.css?v=mobile3">
 </head>
 <body><main>
   <p><a href="./index.html?pendentes=mattos">← Pendentes do Mattos</a></p>
@@ -46,7 +46,7 @@
     <section aria-labelledby="aguardando"><h2 id="aguardando">Aguardando revisão</h2>
       <section class="gerador" id="gerador" aria-labelledby="titulo-gerador" hidden>
         <h3 id="titulo-gerador">1. Gerar links em lote</h3>
-        <p>Copie os endereços e cole no gerador do Mercado Livre. No Mercado Livre, clique em “Copiar todos” e volte aqui.</p>
+        <p>Copie os endereços e cole no gerador do Mercado Livre. Use “Início” para colar, “Resultado” para copiar e “Voltar e colar links” para retornar.</p>
         <label>Grupo de anúncios <select id="grupo-links"></select></label>
         <ol id="nomes-links"></ol>
         <button id="copiar-links" type="button">Copiar endereços</button>
@@ -67,15 +67,25 @@
   </div>
 </main>
 <dialog class="mo-gerador" id="janela-gerador" aria-labelledby="titulo-janela">
-  <form method="dialog"><button value="fechar" aria-label="Fechar">×</button></form>
-  <h2 id="titulo-janela">Gerador do Mercado Livre</h2>
-  <p>Cole os endereços no gerador e use “Copiar todos”.</p>
-  <div id="quadro-gerador"></div>
-  <form method="dialog" style="float:none;width:100%"><button value="colar" class="mo-fim" style="width:100%;font-size:16px;padding:5px">Voltar e colar links</button></form>
-  <details><summary>Não carregou ou abriu o aplicativo?</summary>
-    <p>Abra o <a href="https://www.mercadolivre.com.br/afiliados/linkbuilder" target="_blank" rel="noopener noreferrer">gerador oficial em outra aba</a> ou copie o endereço abaixo para a barra do navegador. Faça login somente no site oficial.</p>
-    <input readonly aria-label="Endereço do gerador" id="endereco-gerador">
-    <button type="button" id="copiar-gerador">Copiar endereço do gerador</button>
-    <p id="info-gerador" role="status"></p>
-  </details>
-</dialog><script type="module" src="./pendentes-diana.js?v=compartilhar2"></script></body></html>
+  <div class="ml-topo">
+    <h2 id="titulo-janela">Gerador do Mercado Livre</h2>
+    <button type="button" id="fechar-gerador" aria-label="Fechar gerador">×</button>
+  </div>
+  <div id="ml-controles" role="group" aria-label="Visualização do gerador">
+    <button type="button" id="ml-esquerda">Início</button>
+    <button type="button" id="ml-direita">Resultado</button>
+    <button type="button" id="ml-ajuste">Ver tudo</button>
+    <button type="button" id="ml-zoom" aria-label="Ampliar gerador">＋</button>
+  </div>
+  <div id="quadro-gerador" tabindex="0" aria-label="Gerador oficial com rolagem"><div id="ml-area"></div></div>
+  <div class="ml-base">
+    <button type="button" class="mo-fim" id="ml-colar">Voltar e colar links</button>
+    <p>Em branco ou pedindo login? <button type="button" id="ml-direto">Usar nesta mesma aba</button> e depois use Voltar.</p>
+    <details><summary>O celular abriu o aplicativo?</summary>
+      <p>Copie este endereço e cole na barra do navegador. Depois, volte ao painel para copiar a lista de ofertas novamente.</p>
+      <input readonly aria-label="Endereço do gerador" id="endereco-gerador">
+      <button type="button" id="copiar-gerador">Copiar endereço do gerador</button>
+      <p id="info-gerador" role="status"></p>
+    </details>
+  </div>
+</dialog><script type="module" src="./pendentes-diana.js?v=mobile3"></script></body></html>
