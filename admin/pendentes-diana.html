@@ -20,6 +20,16 @@
     .gerador select{max-width:100%;padding:.45rem;font:inherit}
     .gerador textarea{display:block;margin-top:.5rem}
     @media(max-width:520px){.gerador button,.gerador a{width:100%;text-align:center}}
+  .retorno{border-top:1px solid #af985670;margin-top:1rem;padding-top:1rem}
+    #retorno-links{max-width:100%;padding:.7rem;border-radius:.5rem;margin-bottom:.5rem}
+    #resultados{padding:0;list-style:none}
+    #resultados li{margin:.75rem 0;padding:.7rem;border-left:4px solid #2fa970;background:#38996713;overflow-wrap:anywhere}
+    #resultados li.rever{border-color:#e9ac32;background:#dda32912}
+    #resultados span,#resultados strong,#resultados select{display:block;margin:.35rem 0}
+    #resultados a{padding:.4rem .1rem;margin:0;border:0;text-decoration:underline}
+    #lista article:target{outline:3px solid #e9ac32;scroll-margin:1rem}
+    #lista article{overflow-wrap:anywhere}
+    #lista img+strong{display:block;margin-top:.6rem}
   </style>
 </head>
 <body><main>
@@ -34,15 +44,24 @@
     </section>
     <section aria-labelledby="aguardando"><h2 id="aguardando">Aguardando revisão</h2>
       <section class="gerador" id="gerador" aria-labelledby="titulo-gerador" hidden>
-        <h3 id="titulo-gerador">Links de afiliado em lote</h3>
-        <p>Copie os endereços e cole no gerador do Mercado Livre. Confira cada produto antes de colar o link de afiliado no cartão correspondente.</p>
+        <h3 id="titulo-gerador">1. Gerar links em lote</h3>
+        <p>Copie os endereços e cole no gerador do Mercado Livre. No Mercado Livre, clique em “Copiar todos” e volte aqui.</p>
         <label>Grupo de anúncios <select id="grupo-links"></select></label>
         <ol id="nomes-links"></ol>
         <button id="copiar-links" type="button">Copiar endereços</button>
         <a href="https://www.mercadolivre.com.br/afiliados/linkbuilder" target="_blank" rel="noopener noreferrer">Abrir gerador oficial ↗</a>
         <div id="aviso-links" role="status"></div>
         <textarea id="manual-links" rows="5" aria-label="Endereços para copiar manualmente" readonly hidden></textarea>
+        <div class="retorno">
+          <h3>2. Identificar os links gerados</h3>
+          <label for="retorno-links">Cole até 5 links de afiliado, um por linha. A ordem pode mudar.</label>
+          <textarea id="retorno-links" rows="4" placeholder="https://meli.la/…" maxlength="10010" spellcheck="false"></textarea>
+          <button type="button" id="identificar">Identificar e preencher</button>
+          <div id="resumo-retorno" role="status"></div>
+          <ol id="resultados"></ol>
+          <small>Os rascunhos ficam nesta aba. Confira produto, foto, preço e condições antes de aprovar cada oferta.</small>
+        </div>
       </section>
       <div id="lista"></div></section>
   </div>
-</main><script type="module" src="./pendentes-diana.js?v=gerador1"></script></body></html>
+</main><script type="module" src="./pendentes-diana.js?v=identificar1"></script></body></html>
