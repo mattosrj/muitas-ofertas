@@ -3,6 +3,7 @@
   const end = Date.parse('2027-01-04T00:00:00-03:00');
   const now = Date.now();
   const header = document.querySelector('header');
+  if (new URLSearchParams(location.search).get('tema') === 'verao') return;
   if (!header || now < start || now >= end) return;
 
   const key = 'mo-virada-2027';
