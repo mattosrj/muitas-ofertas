@@ -1,0 +1,48 @@
+@font-face{font-family:MoPincel;src:url(../fonts/kaushan-script.woff2) format('woff2');font-display:swap}
+@font-face{font-family:MoOuro;src:url(../fonts/cormorant-garamond.woff2) format('woff2');font-weight:700;font-display:swap}
+.mo-cena{position:relative;background:#08182a;color:white;text-align:center}
+.mo-cena>div{
+  height:clamp(145px,16vw,255px);
+  isolation:isolate;
+  position:relative;
+  background-size:100% 145%;
+  background-position:center 74%;
+  overflow:hidden;
+}
+.mo-cena>div:not([hidden]){display:grid;place-items:center}
+.virada-arte{background-image:url(../images/reveillon.webp)}
+.mo-praia{background-image:radial-gradient(ellipse 34% 48% at 50% 50%,#023355a8,transparent),url(../images/praia.webp)}
+.mo-cena canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.mo-cena strong{
+  font:400 clamp(38px,5.1vw,86px)/1.15 MoPincel,cursive;
+  filter:drop-shadow(0 3px 3px #0623439c);
+  transform:translateY(-10%) rotate(-4deg);
+}
+.mo-praia i{font-size:.64em;color:#ffe28a}
+.virada-arte strong{transform:translateY(-23%);color:#fff1cc}
+.virada-arte b{
+  display:inline-block;
+  font:700 1.65em/.95 MoOuro,Georgia,serif;
+  letter-spacing:-.04em;
+  background:linear-gradient(#ffbe49 12%,#fffbd9 44%,#edaa39 72%,#fff3ba);
+  background-clip:text;
+  color:transparent;
+  filter:drop-shadow(0 1px 0 #86531a);
+}
+.mo-cena button{
+  border:1px solid #ffffff7a;background:#06142bb5;color:#fff;
+  cursor:pointer;border-radius:30px;font:600 14px system-ui,sans-serif;
+  margin:5px;padding:6px 16px;
+}
+.mo-cena>div:not([hidden])+button{
+  position:absolute;right:4px;top:4px;width:36px;height:36px;
+  padding:0;font-size:22px;font-weight:400;
+}
+.mo-cena button:hover{background:#07142a}
+@media(max-width:680px){
+  .mo-cena>div{background-size:100% 100%;height:clamp(134px,36vw,170px)}
+  .mo-cena strong{font-size:clamp(26px,7.6vw,43px)}
+  .mo-praia strong{filter:drop-shadow(0 2px 2px #052341)}
+  .mo-cena>div:not([hidden])+button{right:0;top:0;width:32px;height:32px}
+}
+@media(forced-colors:active){.virada-arte b{color:CanvasText}}
