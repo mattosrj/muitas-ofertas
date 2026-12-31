@@ -1,3 +1,4 @@
+import {prepararWhatsApp} from './compartilhar-publicada.mjs';
 import { pendente, carregarEnvios, alternarEnvio } from './whatsapp.mjs';
 let apenasWhats=false, falhaWhats=false;
 import { gerarMensagem, copiarMensagem } from './mensagem-oferta.mjs';
@@ -511,6 +512,7 @@ formularioProduto.addEventListener(
         throw new Error("Não foi possível salvar no Supabase: " + resultado.error.message);
       }
 
+      if(republicar)prepararWhatsApp(produto);
       limparEdicao();
 
       informar(
@@ -646,6 +648,7 @@ function criarCard(produto) {
         throw new Error("Não foi possível alterar a publicação. Verifique as permissões RLS.");
       }
 
+      if(novoStatus)prepararWhatsApp(produto);
       informar($("resultado"), novoStatus
         ? "✅ Oferta publicada com sucesso!"
         : "✅ Oferta retirada do ar!", "sucesso");

@@ -1,0 +1,15 @@
+dialog.mo-publicada,dialog.mo-gerador{box-sizing:border-box;color:#f5f8fc;background:#141e2c;border:1px solid #435168;border-radius:18px;padding:20px;max-height:94dvh;width:min(94vw,510px);max-width:none;text-align:left;font:16px/1.45 system-ui,sans-serif}
+dialog.mo-publicada::backdrop,dialog.mo-gerador::backdrop{background:#030811b8}
+dialog.mo-publicada h2,dialog.mo-gerador h2{font-size:1.2rem;color:#fff;margin:0 44px 10px 0}
+dialog.mo-publicada p,dialog.mo-gerador p{font-size:.93rem;color:#d7e1ee;margin:8px 0 14px}
+dialog.mo-publicada textarea{box-sizing:border-box;width:100%;padding:12px;border-radius:10px;background:#0c1420;color:white;border:1px solid #536076;font:14px/1.45 system-ui,sans-serif}
+dialog.mo-publicada a,dialog.mo-publicada button,dialog.mo-gerador button{display:block;box-sizing:border-box;border:0;border-radius:9px;background:#314056;color:white;font:600 15px system-ui,sans-serif;text-align:center;padding:12px;cursor:pointer;text-decoration:none;margin:8px 0;width:100%}
+dialog.mo-publicada a{background:#54e29a;color:#072716}
+dialog.mo-publicada small{display:block;color:#b8c8dc}
+dialog.mo-publicada form,dialog.mo-gerador form{float:right;display:block;margin:0;padding:0;width:auto;background:transparent;border:none}
+dialog.mo-publicada form button,dialog.mo-gerador form button{font-size:22px;line-height:36px;width:36px;padding:0;margin:0}
+dialog.mo-gerador{width:min(97vw,1240px);padding:14px}
+dialog.mo-gerador iframe{width:100%;height:55dvh;border:0;background:white;border-radius:8px}
+dialog.mo-gerador a{color:#ffdb69}
+dialog.mo-gerador .mo-fim{background:#ffd347;color:#181818}
+dialog.mo-gerador input{width:100%;font-size:16px;padding:8px}

@@ -1,3 +1,4 @@
+import {prepararWhatsApp} from './compartilhar-publicada.mjs';
 import {separar,detalhes,associar} from './associar-links.mjs?v=1';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { prepararLote, urlAfiliado, validarPreco } from './pendentes-diana-validacao.mjs?v=cota25';
@@ -225,6 +226,7 @@ function card(row){
       working=true;buttons();feedback.textContent='Publicando…';
       const {error}=await db.rpc('mo_publicar_achado_diana',{p_id:row.id,p_link:afiliado,p_preco:preco});
       if(error)throw error;
+      prepararWhatsApp({nome:row.nome,loja:'Mercado Livre',preco,link:afiliado});
       try{sessionStorage.removeItem(chave(row));}catch{}
       $('retorno-links').value='';
       feedback.textContent='Oferta publicada.';await carregar('Oferta publicada.');
@@ -284,3 +286,31 @@ async function iniciar(){
   }catch{msg('Não foi possível verificar o acesso administrativo.');}
 }
 iniciar();
+
+const painelGerador=$('janela-gerador');
+const destinoGerador='https://www.mercadolivre.com.br/afiliados/linkbuilder';
+const enderecoGerador=$('endereco-gerador');
+enderecoGerador.value=destinoGerador;
+$('abrir-gerador').onclick=()=>{
+  const frame=document.createElement('iframe');
+  frame.title='Gerador de links do Mercado Livre';
+  frame.referrerPolicy='no-referrer';
+  frame.allow='clipboard-write';
+  frame.setAttribute('sandbox','allow-forms allow-scripts allow-same-origin');
+  frame.src=destinoGerador;
+  $('quadro-gerador').replaceChildren(frame);
+  painelGerador.showModal();
+};
+painelGerador.addEventListener('close',()=>{
+  $('quadro-gerador').replaceChildren();
+  if(painelGerador.returnValue==='colar')$('retorno-links').focus();
+});
+$('copiar-gerador').onclick=async()=>{
+  try{
+    await navigator.clipboard.writeText(destinoGerador);
+    $('info-gerador').textContent='Endereço copiado. Cole na barra do navegador e depois copie as ofertas novamente.';
+  }catch{
+    enderecoGerador.focus();enderecoGerador.select();
+    $('info-gerador').textContent='Copie o endereço selecionado e cole na barra do navegador.';
+  }
+};
