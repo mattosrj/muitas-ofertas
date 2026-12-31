@@ -8,8 +8,30 @@ dialog.mo-publicada a{background:#54e29a;color:#072716}
 dialog.mo-publicada small{display:block;color:#b8c8dc}
 dialog.mo-publicada form,dialog.mo-gerador form{float:right;display:block;margin:0;padding:0;width:auto;background:transparent;border:none}
 dialog.mo-publicada form button,dialog.mo-gerador form button{font-size:22px;line-height:36px;width:36px;padding:0;margin:0}
-dialog.mo-gerador{width:min(97vw,1240px);padding:14px}
-dialog.mo-gerador iframe{width:100%;height:55dvh;border:0;background:white;border-radius:8px}
-dialog.mo-gerador a{color:#ffdb69}
-dialog.mo-gerador .mo-fim{background:#ffd347;color:#181818}
-dialog.mo-gerador input{width:100%;font-size:16px;padding:8px}
+dialog.mo-gerador{width:min(98vw,1400px);height:96vh;height:96dvh;max-height:none;margin:auto;padding:12px;overflow:auto;overscroll-behavior:contain}
+dialog.mo-gerador[open]{display:flex;flex-direction:column;gap:8px}
+html:has(#janela-gerador[open]){overflow:hidden}
+#janela-gerador .ml-topo,#janela-gerador .ml-base{flex:none;background:none;border:0;padding:0;margin:0;color:inherit;text-align:left}
+#janela-gerador .ml-topo,#ml-controles{display:flex;align-items:center;gap:6px;justify-content:space-between}
+#janela-gerador h2{margin:0;font-size:1.03rem}
+#janela-gerador button{font-size:14px;min-height:40px;margin:0;padding:8px}
+#janela-gerador #fechar-gerador,#janela-gerador #ml-zoom{width:42px;flex:none;font-size:21px;padding:0}
+#janela-gerador button:disabled{opacity:.55;cursor:default}
+#janela-gerador #ml-direto{display:inline;width:auto;min-height:32px;padding:2px 0;background:none;color:#ffda73;text-decoration:underline}
+#janela-gerador p,#janela-gerador summary{font-size:14px;line-height:1.35;margin:4px 0}
+#janela-gerador summary{cursor:pointer;color:#bcd4f3}
+#janela-gerador input{width:100%;font-size:16px;padding:8px;margin-bottom:6px}
+#janela-gerador .mo-fim{background:#ffd347;color:#181818;min-height:44px;font-size:16px}
+#quadro-gerador{flex:1 0 170px;overflow:auto;overscroll-behavior:contain;position:relative;background:#fff;border-radius:8px;min-width:0}
+#ml-area{position:relative;overflow:hidden}
+#ml-area iframe{display:block;position:absolute;top:0;left:0;transform-origin:0 0;max-width:none;max-height:none;border:0;background:white}
+@media(max-width:760px),(max-height:540px){
+  dialog.mo-gerador{width:100%;height:100vh;height:100dvh;border:0;border-radius:0;padding:8px;padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom))}
+  #janela-gerador[open]{gap:5px}
+  #janela-gerador #ml-controles button{padding:4px;font-size:13px}
+}
+@media(max-height:520px){
+  #janela-gerador .ml-topo h2{font-size:.95rem}
+  #janela-gerador .ml-base p{margin:0}
+  #quadro-gerador{flex-basis:210px}
+}
