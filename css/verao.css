@@ -1,0 +1,86 @@
+.mo-verao {
+  position:relative;
+  background:#101b28;
+  text-align:center;
+  font-family:system-ui,sans-serif;
+}
+.mo-praia {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  background:linear-gradient(175deg,#ff965f,#ffce69 52%,#ffe5a0);
+  padding:24px 0 42px;
+}
+.mo-praia strong {
+  color:#073758;
+  font:italic 950 clamp(32px,4vw,54px)/1.1 system-ui,sans-serif;
+  letter-spacing:-.055em;
+  text-shadow:1px 2px #fff2be;
+}
+.mo-praia em {color:#983018}
+.mo-praia i {
+  position:absolute;
+  width:102px;
+  aspect-ratio:1;
+  border-radius:50%;
+  background:linear-gradient(#fffdda,#ffef88);
+  box-shadow:0 0 0 12px #fff3b33b,0 0 0 25px #fff3b32b;
+  left:78%;
+  top:18%;
+  z-index:-2;
+}
+.mo-palmas {
+  position:absolute;
+  height:100%;
+  bottom:-3px;
+  left:10%;
+  fill:#075469;
+  z-index:-1;
+}
+.mo-mar {
+  position:absolute;
+  bottom:-1px;
+  left:-10%;
+  width:120%;
+  height:34%;
+  animation:mo-ondas 7s ease-in-out infinite alternate;
+  z-index:-1;
+}
+@keyframes mo-ondas {
+  from {transform:translateX(-7%)}
+  to {transform:translateX(7%)}
+}
+.mo-verao button {
+  background:#073758;
+  color:#fff5c4;
+  cursor:pointer;
+  border:1px solid #fff5c477;
+  border-radius:22px;
+  font:600 14px system-ui,sans-serif;
+  padding:6px 14px;
+  margin:4px;
+}
+.mo-praia:not([hidden]) + button {
+  position:absolute;
+  right:3px;
+  top:3px;
+  padding:0;
+  width:36px;
+  height:36px;
+  font-size:22px;
+}
+@media(max-width:900px) {
+  .mo-palmas {left:0;width:28%;height:auto}
+  .mo-praia i {width:12vw;top:38%;left:82%}
+}
+@media(max-width:580px) {
+  .mo-praia {padding:15px 0 28px}
+  .mo-praia strong {display:block;font-size:30px;line-height:1}
+  .mo-praia em {display:block}
+  .mo-palmas {width:41%;left:-6%}
+  .mo-praia i {width:18vw;left:76%;top:42%}
+  .mo-mar {height:26%}
+}
+@media(prefers-reduced-motion:reduce) {
+  .mo-mar {animation:none}
+}
