@@ -24,7 +24,7 @@ export function validarPreco(value) {
 export function prepararLote(raw) {
   let lote;
   try { lote = JSON.parse(raw); } catch { throw new Error('O lote precisa estar em JSON válido.'); }
-  if (!Array.isArray(lote) || lote.length < 1 || lote.length > 15) throw new Error('Envie de 1 a 15 achados por lote.');
+  if (!Array.isArray(lote) || lote.length < 1 || lote.length > 5) throw new Error('Envie de 1 a 5 achados por lote.');
   const rows = new Map();
   for (const [i, item] of lote.entries()) {
     if (!item || typeof item.nome !== 'string' || !item.nome.trim() || item.nome.trim().length > 160 ||

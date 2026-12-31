@@ -14,7 +14,7 @@ export async function consultar(token,request){
   });
   if(res.status!==200) throw Error('Fila indisponível');
   const {pendentes:p,adicionados_hoje:h,vagas_disponiveis:v}=await res.json();
-  if(![p,h,v].every(n=>Number.isSafeInteger(n)&&n>=0)||p>20||h>15||v!==Math.min(20-p,15-h))
+  if(![p,h,v].every(n=>Number.isSafeInteger(n)&&n>=0)||p>20||h>25||v!==Math.min(20-p,25-h))
     throw Error('Cota inválida');
   return {pendentes:p,adicionados_hoje:h,vagas_disponiveis:v};
 }

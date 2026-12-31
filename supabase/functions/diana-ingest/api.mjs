@@ -34,7 +34,7 @@ export async function api(req,token,rpc) {
         size+=part.length;
       }
       lote=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(buf.subarray(0,size)));
-      if (!Array.isArray(lote)||!lote.length||lote.length>15||!lote.every(valido)) throw Error();
+      if (!Array.isArray(lote)||!lote.length||lote.length>5||!lote.every(valido)) throw Error();
     } catch {return reply(400,{erro:'lote'});}
   }
   try {
@@ -42,7 +42,7 @@ export async function api(req,token,rpc) {
     const fields=['pendentes','adicionados_hoje','vagas_disponiveis'];
     if(lote) fields.push('inseridos','duplicados','sem_vaga');
     if(!fields.every(k=>Number.isSafeInteger(data[k])&&data[k]>=0)
-      ||data.vagas_disponiveis!==Math.max(0,Math.min(20-data.pendentes,15-data.adicionados_hoje))
+      ||data.vagas_disponiveis!==Math.max(0,Math.min(20-data.pendentes,25-data.adicionados_hoje))
       ||(lote&&data.inseridos+data.duplicados+data.sem_vaga!==lote.length)) throw Error();
     return reply(200,Object.fromEntries(fields.map(k=>[k,data[k]])));
   } catch {return reply(502,{erro:'sem_confirmacao'});}

@@ -7,7 +7,7 @@ const form=new FormData();
 form.set('metadata',JSON.stringify({name:slug,entrypoint_path:'index.ts',verify_jwt:false}));
 for(const [path,hash] of Object.entries({
   'index.ts':'fdf702c39587038a8a5c8cf846bcf8a25c899a3b261fdc60871515180e8f4377',
-  'controle.mjs':'5efc12905674fe7c4e20271f6029e9e4fa86bf5c53ebbb55da0d4ff14da0537b'
+  'controle.mjs':'a5ce47008798c60d2b7d8aafc7725e5ad848004fd6418afb94e860a6f9cca8ce'
 })){
   const data=readFileSync('supabase/functions/'+slug+'/'+path);
   if(createHash('sha256').update(data).digest('hex')!==hash) throw Error('Arquivo divergente');

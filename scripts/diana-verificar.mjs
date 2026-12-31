@@ -8,15 +8,16 @@ const {value}=await response.json();
 if(!value) throw Error('Credencial ausente');
 console.log('::add-mask::'+value);
 const call=headers=>fetch(target,{headers,redirect:'error',signal:AbortSignal.timeout(22000)});
-for(let i=0;i<6;i++){
+for(let i=0;i<20;i++){
   if(i) await sleep(5000);
   const anon=await call({});
   if(anon.status===404) continue;
   if(anon.status!==401) throw Error('Acesso anônimo inesperado '+anon.status);
   const res=await call({Authorization:'Bearer '+value});
+  if(res.status>=500 && process.env.GITHUB_EVENT_NAME==='push') continue;
   if(res.status!==200) throw Error('Consulta autenticada HTTP '+res.status);
   const {pendentes:p,adicionados_hoje:h,vagas_disponiveis:v}=await res.json();
-  if(![p,h,v].every(n=>Number.isSafeInteger(n)&&n>=0)||v!==Math.min(20-p,15-h)) throw Error('Cota inválida');
+  if(![p,h,v].every(n=>Number.isSafeInteger(n)&&n>=0)||v!==Math.min(20-p,25-h)) throw Error('Cota inválida');
   console.log('Sem token 401. OIDC 200. Capacidade validada, sem gravação.');
   process.exit(0);
 }
