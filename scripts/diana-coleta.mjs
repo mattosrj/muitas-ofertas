@@ -13,7 +13,7 @@ export async function executar(fonte,token,request=fetch) {
     if (res.status!==200) throw Error('Sem confirmação da API');
     const data=await res.json();
     const {pendentes:p,adicionados_hoje:h,vagas_disponiveis:v}=data;
-    if (![p,h,v].every(n=>Number.isSafeInteger(n)&&n>=0)||p>20||h>15||v!==Math.min(20-p,15-h))
+    if (![p,h,v].every(n=>Number.isSafeInteger(n)&&n>=0)||p>20||h>25||v!==Math.min(20-p,25-h))
       throw Error('Cota inconsistente');
     if(lote){
       const {inseridos:i,duplicados:d,sem_vaga:s}=data;
@@ -24,7 +24,7 @@ export async function executar(fonte,token,request=fetch) {
   }
   const inicial=await chamar();
   if(!inicial.vagas_disponiveis) return inicial;
-  const limite=Math.min(3,inicial.vagas_disponiveis);
+  const limite=Math.min(5,inicial.vagas_disponiveis);
   const itens=await fonte(limite);
   if(!Array.isArray(itens)||!itens.length||!itens.every(valido)) throw Error('Fonte sem lote válido');
   const atual=await chamar();

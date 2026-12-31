@@ -1,5 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { prepararLote, urlAfiliado, validarPreco } from './pendentes-diana-validacao.mjs';
+import { prepararLote, urlAfiliado, validarPreco } from './pendentes-diana-validacao.mjs?v=cota25';
 const SUPABASE_URL = "https://gtifivpqkmuofhdnkotn.supabase.co";
 const SUPABASE_KEY = "sb_publishable_5NSEEZgb_TsEucB0-_OCog_re5mvf-O";
 const db=createClient(SUPABASE_URL,SUPABASE_KEY), table='mo_achados_diana';
@@ -99,8 +99,8 @@ async function carregar(notice=''){
   const {count,error:falha}=await db.from(table).select('id',{count:'exact',head:true}).gte('adicionado_em',inicio);
   const resumo=(notice?notice+' ':'')+data.length+' de 20 pendentes da Diana. ';
   if(falha||count===null){msg(resumo+'Cota diária indisponível. Atualize a página.');return;}
-  const vagas=Math.max(0,Math.min(15-count,20-data.length));
-  msg(resumo+count+' de 15 adicionados hoje (Brasília). Vagas disponíveis agora: '+vagas+'.');
+  const vagas=Math.max(0,Math.min(25-count,20-data.length));
+  msg(resumo+count+' de 25 adicionados hoje (Brasília). Vagas disponíveis agora: '+vagas+'.');
 }
 $('import-form').addEventListener('submit',async e=>{
   e.preventDefault();

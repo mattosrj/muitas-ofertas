@@ -4,7 +4,7 @@ import {api} from '../../supabase/functions/diana-ingest/api.mjs';
 import {prepararLote} from '../../admin/pendentes-diana-validacao.mjs';
 const token='a'.repeat(64);
 const item={nome:'Teste',url_origem:'https://www.mercadolivre.com.br/p/MLB123456',preco_encontrado:12.99,coletado_em:'2025-02-01T06:00:00-03:00'};
-const estado={pendentes:1,adicionados_hoje:1,vagas_disponiveis:14};
+const estado={pendentes:1,adicionados_hoje:1,vagas_disponiveis:19};
 function call(body,method='POST',auth=token,rpc=()=>{throw Error()},secret=token,type='application/json'){
   return api(new Request('https://teste/functions/v1/diana-ingest',{method,headers:{authorization:'Bearer '+auth,'content-type':type},body:JSON.stringify(body)}),secret,rpc);
 }
@@ -20,7 +20,7 @@ for(const [nome,args,status] of [
   ['sem configuração',[undefined,'GET',token,null,''],503],['erro RPC',[[item]],502],
   ['retorno incompleto',[[item],'POST',token,()=>estado],502],
   ['tamanho',['x'.repeat(50000)],413],['tipo',[[item],'POST',token,null,token,'text/plain'],415],
-  ['vazio',[[]],400],['16',[Array(16).fill(item)],400],
+  ['vazio',[[]],400],['6',[Array(6).fill(item)],400],
   ...['DELETE','PUT','PATCH','OPTIONS'].map(m=>[m,[undefined,m],405])
 ]) test(nome,async()=>assert.equal((await call(...args)).status,status));
 for(const patch of [{estado:'publicado'},{nome:'x'.repeat(161)},{nome:'<script>'},{preco_encontrado:0},{preco_encontrado:0.001},{preco_encontrado:'22'},{coletado_em:'2025-02-30T01:00:00Z'},{coletado_em:'2025-02-10T01:00:00'},
