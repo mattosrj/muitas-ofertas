@@ -30,6 +30,11 @@
     #lista article:target{outline:3px solid #e9ac32;scroll-margin:1rem}
     #lista article{overflow-wrap:anywhere}
     #lista img+strong{display:block;margin-top:.6rem}
+  #ajuda-celular{margin:10px 0}
+    #ajuda-celular summary{cursor:pointer;text-decoration:underline}
+    #url-celular{padding:10px;font-size:16px;border-radius:6px}
+    #copiar-url-celular{color:inherit;background:transparent;border:1px solid currentColor}
+    #retorno-links:focus{outline:3px solid #e8ad22;outline-offset:2px}
   </style>
 <link rel="stylesheet" href="./compartilhar-publicada.css?v=mobile3">
 </head>
@@ -46,11 +51,18 @@
     <section aria-labelledby="aguardando"><h2 id="aguardando">Aguardando revisão</h2>
       <section class="gerador" id="gerador" aria-labelledby="titulo-gerador" hidden>
         <h3 id="titulo-gerador">1. Gerar links em lote</h3>
-        <p>Copie os endereços e cole no gerador do Mercado Livre. Use “Início” para colar, “Resultado” para copiar e “Voltar e colar links” para retornar.</p>
+        <p id="passos-desktop">Copie os endereços e cole no gerador do Mercado Livre. Use “Início” para colar, “Resultado” para copiar e “Voltar e colar links” para retornar.</p>
+        <p id="passos-celular" hidden>Copie os endereços e abra o gerador nesta aba. Cole a lista, gere os links e toque em <strong>Copiar todos</strong>. Use <strong>Voltar</strong> no navegador para retornar ao lote.</p>
         <label>Grupo de anúncios <select id="grupo-links"></select></label>
         <ol id="nomes-links"></ol>
         <button id="copiar-links" type="button">Copiar endereços</button>
         <button id="abrir-gerador" type="button">Abrir gerador aqui</button>
+        <details id="ajuda-celular" hidden>
+          <summary>O celular abriu o aplicativo do Mercado Livre?</summary>
+          <p>Abra uma aba em branco e cole o endereço abaixo na barra do navegador. Depois, volte a este painel e copie novamente os endereços das ofertas.</p>
+          <input type="text" readonly id="url-celular" aria-label="Endereço oficial do gerador">
+          <button type="button" id="copiar-url-celular">Copiar endereço do gerador</button>
+        </details>
         <div id="aviso-links" role="status"></div>
         <textarea id="manual-links" rows="5" aria-label="Endereços para copiar manualmente" readonly hidden></textarea>
         <div class="retorno">
@@ -88,4 +100,4 @@
       <p id="info-gerador" role="status"></p>
     </details>
   </div>
-</dialog><script type="module" src="./pendentes-diana.js?v=mobile3"></script></body></html>
+</dialog><script type="module" src="./pendentes-diana.js?v=mobile4"></script></body></html>

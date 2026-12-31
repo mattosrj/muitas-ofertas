@@ -329,7 +329,30 @@ $('ml-zoom').onclick=()=>{
   quadro.scrollLeft=x*escala-quadro.clientWidth/2;
   quadro.scrollTop=y*escala-quadro.clientHeight/2;
 };
+const telaMovel=matchMedia('(max-width: 900px), (pointer: coarse), (hover: none)');
+function modoGerador(){
+  const mobile=telaMovel.matches;
+  $('passos-desktop').hidden=mobile;
+  $('passos-celular').hidden=!mobile;
+  $('ajuda-celular').hidden=!mobile;
+  $('abrir-gerador').textContent=mobile?'Abrir gerador nesta aba':'Abrir gerador aqui';
+  if(mobile && painelGerador.open)painelGerador.close('fechar');
+}
+modoGerador();
+telaMovel.addEventListener('change',modoGerador);
+$('url-celular').value=destinoGerador;
+$('copiar-url-celular').onclick=async()=>{
+  const campo=$('url-celular');
+  try{
+    await navigator.clipboard.writeText(destinoGerador);
+    $('aviso-links').textContent='Endereço do gerador copiado. Depois de abrir o gerador, copie a lista de ofertas novamente.';
+  }catch{
+    campo.focus();campo.select();
+    $('aviso-links').textContent='Copie o endereço selecionado para a barra do navegador.';
+  }
+};
 $('abrir-gerador').onclick=()=>{
+  if(telaMovel.matches)return abrirDireto();
   painelGerador.returnValue='';
   painelGerador.showModal();
   painelGerador.scrollTop=0;
@@ -354,13 +377,14 @@ painelGerador.addEventListener('close',()=>{
 });
 
 const chaveVolta=()=> 'mo:gerador:volta:'+owner;
-$('ml-direto').onclick=()=>{
+$('ml-direto').onclick=abrirDireto;
+function abrirDireto(){
   try{
     sessionStorage.setItem(chaveVolta(),JSON.stringify({
       grupo:$('grupo-links').value,links:$('retorno-links').value,quando:Date.now()
     }));
   }catch{}
-  painelGerador.close('externo');
+  if(painelGerador.open)painelGerador.close('externo');
   location.assign(destinoGerador);
 };
 function restaurarGrupo(){
@@ -377,9 +401,13 @@ function restaurarGrupo(){
     grupo.dispatchEvent(new Event('change'));
   }
   if(!$('retorno-links').value)$('retorno-links').value=info.links||'';
+  $('aviso-links').textContent='Lote recuperado. Cole os links de afiliado no campo abaixo.';
   requestAnimationFrame(voltarAoLote);
 }
 window.addEventListener('pageshow',e=>{if(e.persisted)restaurarGrupo();});
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible' && !painelGerador.open)restaurarGrupo();
+});
 $('copiar-gerador').onclick=async()=>{
   try{
     await navigator.clipboard.writeText(destinoGerador);
