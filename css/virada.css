@@ -1,0 +1,72 @@
+.virada {
+  position: relative;
+  color: #fff;
+  background: #12121e;
+  text-align: center;
+  font: 16px/1.2 system-ui, sans-serif;
+}
+.virada-arte {
+  position: relative;
+  overflow: hidden;
+  padding: 15px 0 18px;
+  background:
+    radial-gradient(circle at 16% 50%, #ffb22d23, transparent 18%),
+    radial-gradient(circle at 81% 43%, #ffb22d22, transparent 18%),
+    linear-gradient(115deg,#080917,#252039 50%,#090b19);
+  border-bottom: 1px solid #ffca5666;
+}
+.virada-arte strong {
+  display: block;
+  font: italic bold clamp(34px,4vw,52px)/1.15 Georgia,serif;
+}
+.virada-arte b {
+  font: 900 1.1em/1 system-ui,sans-serif;
+  letter-spacing: -.05em;
+  color: #ffce58;
+  background: linear-gradient(#fff2ae 25%,#ffbd38 80%);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.virada-arte span { font-size: clamp(12px,1.3vw,16px); color: #fff2d5; }
+.virada-arte svg {
+  position: absolute;
+  pointer-events: none;
+  transform: translate(-50%,-50%);
+  animation: mo-fogos 3.6s ease-out infinite;
+}
+@keyframes mo-fogos {
+  0%,100% {opacity: .1; transform: translate(-50%,-50%) scale(.12)}
+  18%,53% {opacity: 1; transform: translate(-50%,-50%) scale(.9)}
+  85%,99% {opacity: 0; transform: translate(-50%,-50%) scale(1.12)}
+}
+.virada button {
+  cursor: pointer;
+  border: 1px solid #ffffff50;
+  color: #ffde8d;
+  border-radius: 24px;
+  background: #10111c;
+  padding: 5px 14px;
+  margin: 4px;
+  font: 600 13px system-ui,sans-serif;
+}
+.virada-arte:not([hidden]) + button {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  font-size: 22px;
+}
+@media (max-width: 850px) {
+  .virada-arte {font-size: 1.6vw}
+  .virada-arte svg:nth-of-type(even) {display:none}
+  .virada-arte svg:first-of-type {left:10% !important}
+  .virada-arte svg:last-of-type, .virada-arte svg:nth-of-type(3) {left:90% !important;top:68% !important}
+}
+@media (prefers-reduced-motion: reduce) {
+  .virada-arte svg {animation:none}
+}
+@media (forced-colors: active) {
+  .virada-arte b {-webkit-text-fill-color: currentColor}
+}
