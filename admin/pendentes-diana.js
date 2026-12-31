@@ -51,6 +51,46 @@ function previaAfiliado(link,origem){
   });
   return box;
 }
+function prepararGerador(rows){
+  const select=$('grupo-links'), copy=$('copiar-links'), status=$('aviso-links'), manual=$('manual-links');
+  $('gerador').hidden=!rows.length;
+  select.replaceChildren();
+  for(let i=0;i<rows.length;i+=5){
+    select.add(new Option((i+1)+' a '+Math.min(i+5,rows.length)+' de '+rows.length,String(i)));
+  }
+  function atualizar(){
+    const start=Number(select.value), grupo=rows.slice(start,start+5);
+    const lista=$('nomes-links');
+    lista.start=start+1;
+    lista.replaceChildren(...grupo.map(row=>el('li',row.nome)));
+    status.textContent='';
+    manual.hidden=true;
+    manual.value='';
+    copy.disabled=!grupo.length;
+    copy.textContent=grupo.length===1?'Copiar 1 endereço':'Copiar '+grupo.length+' endereços';
+    copy.onclick=async()=>{
+      const urls=grupo.map(row=>row.url_origem);
+      if(!urls.every(url=>/^https:\/\/(?:www|produto)\.mercadolivre\.com\.br\/[^\s?#]+$/.test(url))){
+        status.textContent='Confira os links originais deste grupo. Nenhum endereço foi copiado.';
+        return;
+      }
+      const text=urls.join('\n');
+      try{
+        await navigator.clipboard.writeText(text);
+        status.textContent='Copiado! Agora abra o gerador e cole a lista.';
+        manual.hidden=true;
+      }catch{
+        manual.value=text;
+        manual.hidden=false;
+        manual.focus();
+        manual.select();
+        status.textContent='Copie manualmente os endereços selecionados abaixo.';
+      }
+    };
+  }
+  select.onchange=atualizar;
+  atualizar();
+}
 function card(row){
   const article=el('article'), original=el('a','Conferir anúncio original'), form=el('form');
   original.href=row.url_origem;original.target='_blank';original.rel='noopener noreferrer';
@@ -90,8 +130,9 @@ function card(row){
   return article;
 }
 async function carregar(notice=''){
-  const {data,error}=await db.from(table).select('id,nome,url_origem,preco_encontrado,coletado_em').eq('estado','pendente').order('coletado_em',{ascending:false}).limit(200);
+  const {data,error}=await db.from(table).select('id,nome,url_origem,preco_encontrado,coletado_em').eq('estado','pendente').order('coletado_em',{ascending:false}).order('id',{ascending:true}).limit(200);
   if(error){msg((notice?notice+' ':'')+'Não foi possível carregar a fila. Confira a migração e sua sessão.');return;}
+  prepararGerador(data);
   $('lista').replaceChildren(...(data.length?data.map(card):[el('p','Nenhum achado pendente.')]));
   // Inclui também os achados de hoje que já foram publicados ou descartados.
   const hoje=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo'}).format(new Date());
